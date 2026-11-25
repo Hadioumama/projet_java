@@ -40,5 +40,16 @@ public class AppController {
     public void stop(){
          timer.stop();
     }
-    private void tick(){}
+    private void tick(){
+        int i=0;
+        LocalDateTime secondeActuelle = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
+        if(secondeActuelle.equals( derniereSeconde)){
+            return;
+        }
+        derniereSeconde=secondeActuelle;
+       for (ClockListener l : listeners) {
+         l.onSecondChanged(secondeActuelle);
 }
+        }
+    }
+
