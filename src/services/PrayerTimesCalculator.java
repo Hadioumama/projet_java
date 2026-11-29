@@ -19,6 +19,7 @@ public class PrayerTimesCalculator{
         this.angl_fajr=angl_fajr;
         this.angl_isha=angl_isha;
     }
+    //methode qui indique les jours ainsi que les heures des priere
 public ArrayList<Prayer> calculate(LocalDate date){
         ArrayList<Prayer> priere=new ArrayList<>();
         System.out.println(joursDepuis2000(date));
@@ -28,11 +29,13 @@ public ArrayList<Prayer> calculate(LocalDate date){
     return priere;
     
 }
+//transformation de date en jour depuis la date réference 2000
 private double joursDepuis2000(LocalDate date){
  double jourJulien = date.getLong(JulianFields.JULIAN_DAY); 
  double D=jourJulien -0.5 - 2451545.0;
  return D;
 }
+//fonction pour régler le degre renvoyer par q et g pour qu'elle soit entre 0 et 360
 private double fixAngle(double angle){
      double resultat = angle - 360 * Math.floor(angle / 360);
      return resultat;
