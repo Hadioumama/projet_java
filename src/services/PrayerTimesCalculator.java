@@ -22,11 +22,9 @@ public class PrayerTimesCalculator{
     //methode qui indique les jours ainsi que les heures des priere
 public ArrayList<Prayer> calculate(LocalDate date){
         ArrayList<Prayer> priere=new ArrayList<>();
-        System.out.println(joursDepuis2000(date));
         double d = joursDepuis2000(date);
-        System.out.println(longitudeEcliptique(d));
-        System.out.println(inclinaison(d));
-    return priere;
+System.out.println(declinaison(d));
+        return priere;
     
 }
 //transformation de date en jour depuis la date réference 2000
@@ -51,7 +49,6 @@ private double longitudeMoyenne(double D){
 }
 //pour calculer le sinus d'un degré 
 private double sinDeg(double angle){
-    Math.toRadians(angle);
     return Math.sin(Math.toRadians(angle));
 }
 // calcule de vrai position de soleil qui courigge q car q c'est une valeur moyenne 
@@ -67,6 +64,16 @@ private double inclinaison(double D){
 double e = 23.439 - 0.00000036 * D ;
 return e;
 }
+//transformation de radian en degré 
+private double arcSingDeg(double x){
+    return Math.toDegrees(Math.asin(x));
+}
+//calcule de délinaison de soleil position par rapport a l'équateur terrestre
 
-
+private double declinaison(double D){
+    double L=inclinaison(D);
+    double e=longitudeEcliptique(D);
+    double δ=arcSingDeg(sinDeg(e)*sinDeg(L));
+    return δ;
+}
 }
