@@ -22,8 +22,8 @@ public class PrayerTimesCalculator{
     //methode qui indique les jours ainsi que les heures des priere
 public ArrayList<Prayer> calculate(LocalDate date){
         ArrayList<Prayer> priere=new ArrayList<>();
-        double d = joursDepuis2000(date);
-System.out.println(declinaison(d));
+      double d = joursDepuis2000(date);
+       System.out.println(equationDuTemps(d));
         return priere;
     
 }
@@ -76,4 +76,36 @@ private double declinaison(double D){
     double δ=arcSingDeg(sinDeg(e)*sinDeg(L));
     return δ;
 }
+//calcule de diffrnce entre le midi réel et le midi moyen pour obtenir lheure exacte de duhr
+private double cosDeg(double angle) {
+    return Math.cos(Math.toRadians(angle));
 }
+//calcule angle en radians des coordonnées x et y
+public static double arcTan2Deg(double y, double x) {
+    return Math.toDegrees(Math.atan2(y, x));
+}
+//il raméne un nombre d'heure entre 0 et 24 
+private  double fixHour(double h){
+    return h - 24 * Math.floor(h / 24);
+}
+private double equationDuTemps(double D){
+    double e=inclinaison(D);
+    double L=longitudeEcliptique(D);
+    double q=longitudeMoyenne(D);
+   
+    //position de soleil réel
+    double RA  = fixHour(arcTan2Deg(cosDeg(e) * sinDeg(L), cosDeg(L))/ 15);
+    double Eqt=q/15-RA;
+    //garder l'équation du temps petite et proche de 0
+    if (Eqt < -12) {
+    Eqt = Eqt + 24;
+} else if (Eqt > 12) {
+    Eqt = Eqt - 24;
+}
+   double angle = arcTan2Deg(cosDeg(e) * sinDeg(L), cosDeg(L));
+System.out.println("angle = " + angle);
+System.out.println("angle/15 = " + angle / 15);
+System.out.println("RA = " + RA);
+    return Eqt;
+}
+}   
