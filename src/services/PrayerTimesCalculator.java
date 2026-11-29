@@ -6,9 +6,9 @@ import java.util.ArrayList;
 import java.time.ZoneId;
 import java.time.temporal.JulianFields;
 public class PrayerTimesCalculator{
-    private final double latitude;
-    private final double longitude;
-    private final ZoneId fuseau_horaire;
+    private final double latitude;//position par rapport a l'équateur nord/sud
+    private final double longitude;//est/ouest
+    private final ZoneId fuseau_horaire;//heure local de lieu
     private final double angl_fajr;     
     private final double angl_isha;
 
@@ -22,8 +22,9 @@ public class PrayerTimesCalculator{
     //methode qui indique les jours ainsi que les heures des priere
 public ArrayList<Prayer> calculate(LocalDate date){
         ArrayList<Prayer> priere=new ArrayList<>();
-      double d = joursDepuis2000(date);
-       System.out.println(equationDuTemps(d));
+   double d = joursDepuis2000(date);
+System.out.println(decalageHoraire(date));
+System.out.println(calculerDhuhr(d, date));
         return priere;
     
 }
@@ -103,9 +104,14 @@ private double equationDuTemps(double D){
     Eqt = Eqt - 24;
 }
    double angle = arcTan2Deg(cosDeg(e) * sinDeg(L), cosDeg(L));
-System.out.println("angle = " + angle);
-System.out.println("angle/15 = " + angle / 15);
-System.out.println("RA = " + RA);
     return Eqt;
+}
+//calcule de décalage entre heure local et heure de réference mondiale (UTC)
+private double decalageHoraire(LocalDate date){
+      return date.atTime(12, 0).atZone(fuseau_horaire).getOffset().getTotalSeconds() / 3600.0;
+}
+private double calculerDhuhr(double D, LocalDate date){
+    double dhuhr=12+decalageHoraire(date) - longitude/15 - equationDuTemps(D);
+    return fixHour(dhuhr);
 }
 }   
