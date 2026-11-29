@@ -24,8 +24,8 @@ public ArrayList<Prayer> calculate(LocalDate date){
         ArrayList<Prayer> priere=new ArrayList<>();
         System.out.println(joursDepuis2000(date));
         double d = joursDepuis2000(date);
-        System.out.println(anomalieMoyenne(d));
-        System.out.println(longitudeMoyenne(d));
+        System.out.println(longitudeEcliptique(d));
+        System.out.println(inclinaison(d));
     return priere;
     
 }
@@ -48,6 +48,24 @@ private double anomalieMoyenne(double D){
 private double longitudeMoyenne(double D){
      double q = 280.459 + 0.98564736 * D;
      return fixAngle(q);
+}
+//pour calculer le sinus d'un degré 
+private double sinDeg(double angle){
+    Math.toRadians(angle);
+    return Math.sin(Math.toRadians(angle));
+}
+// calcule de vrai position de soleil qui courigge q car q c'est une valeur moyenne 
+private double longitudeEcliptique(double D){
+double g = anomalieMoyenne(D);
+double q = longitudeMoyenne(D);
+ double L = q + 1.915 * sinDeg(g) + 0.020 * sinDeg(2*g);
+ return fixAngle(L);
+}
+//calcule de l'inclinaison de l'axe de la terre qui est la cause des saisons 
+private double inclinaison(double D){
+
+double e = 23.439 - 0.00000036 * D ;
+return e;
 }
 
 
