@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.ArrayList;
 import java.time.ZoneId;
+import java.time.temporal.JulianFields;
 public class PrayerTimesCalculator{
     private final double latitude;
     private final double longitude;
@@ -20,6 +21,14 @@ public class PrayerTimesCalculator{
     }
 public ArrayList<Prayer> calculate(LocalDate date){
         ArrayList<Prayer> priere=new ArrayList<>();
+        System.out.println(joursDepuis2000(date));
     return priere;
+    
+}
+
+private double joursDepuis2000(LocalDate date){
+ double jourJulien = date.getLong(JulianFields.JULIAN_DAY); 
+ double D=jourJulien -0.5 - 2451545.0;
+ return D;
 }
 }
