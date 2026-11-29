@@ -22,13 +22,30 @@ public class PrayerTimesCalculator{
 public ArrayList<Prayer> calculate(LocalDate date){
         ArrayList<Prayer> priere=new ArrayList<>();
         System.out.println(joursDepuis2000(date));
+        double d = joursDepuis2000(date);
+        System.out.println(anomalieMoyenne(d));
+        System.out.println(longitudeMoyenne(d));
     return priere;
     
 }
-
 private double joursDepuis2000(LocalDate date){
  double jourJulien = date.getLong(JulianFields.JULIAN_DAY); 
  double D=jourJulien -0.5 - 2451545.0;
  return D;
 }
+private double fixAngle(double angle){
+     double resultat = angle - 360 * Math.floor(angle / 360);
+     return resultat;
+}
+private double anomalieMoyenne(double D){
+    double g = 357.529 + 0.98560028 * D;
+    return fixAngle(g) ;
+
+}
+private double longitudeMoyenne(double D){
+     double q = 280.459 + 0.98564736 * D;
+     return fixAngle(q);
+}
+
+
 }
