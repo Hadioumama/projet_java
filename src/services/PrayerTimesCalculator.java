@@ -1,6 +1,7 @@
 package services;
 import model.Prayer;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ArrayList;
 import java.time.ZoneId;
@@ -23,22 +24,22 @@ public class PrayerTimesCalculator{
         this.angl_isha=angl_isha;
     }
     //methode qui indique les jours ainsi que les heures des priere
-public ArrayList<Prayer> calculate(LocalDate date){
-        ArrayList<Prayer> priere=new ArrayList<>();
+   public List<Prayer> calculate(LocalDate date){
+    //liste de objet prayer chacun représente la prriere, le type , l'heure
+    List<Prayer> priere=new ArrayList<>();
     double d = joursDepuis2000(date);
     double dhuhr	=calculerDhuhr(d, date);
+    double Asr =   calculerAsr(d, date);
     double fajr	=dhuhr - angleHoraire(angl_fajr, d);
     double lever	=dhuhr - angleHoraire(ANGLE_HORIZON, d);
     double maghrib	=dhuhr + angleHoraire(ANGLE_HORIZON, d);
-    double isha	=dhuhr + angleHoraire(angl_isha, d);//angle se differe de ANGLE_HORIZON c'est pas comme lever et maghrib
-    System.out.println("Fajr    = " + fajr);
-System.out.println("Lever   = " + lever);
-System.out.println("Dhuhr   = " + dhuhr);
-System.out.println("ASR   = " + calculeAsr(d, date));
-
-System.out.println("Maghrib = " + maghrib);
-System.out.println("Isha    = " + isha);
-
+    double isha	=dhuhr + angleHoraire(angl_isha, d);//angle se differe de ANGLE_HORIZON c'est pas comme lever et maghrib    
+    priere.add(new Prayer(Prayer.Type.FAJR, enDateHeure(date,fajr)));
+    priere.add(new Prayer(Prayer.Type.SHRQ, enDateHeure(date,lever)));
+    priere.add(new Prayer(Prayer.Type.DOHR, enDateHeure(date,dhuhr)));
+    priere.add(new Prayer(Prayer.Type.ASR, enDateHeure(date,Asr)));
+    priere.add(new Prayer(Prayer.Type.MGRB, enDateHeure(date,maghrib)));
+    priere.add(new Prayer(Prayer.Type.ISHA, enDateHeure(date,isha)));
     return priere;
     
 }
@@ -128,13 +129,13 @@ private double calculerDhuhr(double D, LocalDate date){
     double dhuhr=12+decalageHoraire(date) - longitude/15 - equationDuTemps(D);
     return fixHour(dhuhr);
 }
-private double calculeAsr(double D,LocalDate d){
+//fonction pour calcule de l'heure de Asr
+private double calculerAsr(double D,LocalDate date){
     double A=declinaison(D);
-    double B =latitude;
-    double C=calculerDhuhr(D, d);
+    double C=calculerDhuhr(D, date);
     double ombre= FACTEUR_ASR + Math.tan(Math.toRadians(Math.abs(latitude - A)));
-    double angl_soleil=arcTan2Deg(1,ombre);
-    double dureeAsr = angleHoraire(-angl_soleil, D);
+    double angleSoleil=arcTan2Deg(1,ombre);
+    double dureeAsr = angleHoraire(-angleSoleil , D);
       double Asr = C + dureeAsr;
     return Asr;
 }
@@ -150,5 +151,10 @@ double deno=cosDeg(latitude)*cosDeg(delta);
 double M=arcCosDeg(num/deno);
 double duree=M/15;
 return duree;
+}
+ //conversion des heure décimale en LocalTimeDate : 2026-11-30T15:59
+private LocalDateTime enDateHeure(LocalDate date, double heures) {
+    long minutes = Math.round(heures * 60);
+    return date.atStartOfDay().plusMinutes(minutes);
 }
 }   
