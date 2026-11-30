@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.ArrayList;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.temporal.JulianFields;
 public class PrayerTimesCalculator{
     private final double latitude;//position par rapport a l'équateur nord/sud
@@ -11,6 +12,7 @@ public class PrayerTimesCalculator{
     private final ZoneId fuseau_horaire;//heure local de lieu
     private final double angl_fajr;     
     private final double angl_isha;
+    private static final double ANGLE_HORIZON=0.8833;//angle pour lever de soleil et marghib
 
     public PrayerTimesCalculator(double latitude ,double longitude,ZoneId fuseau_horaire ,double angl_fajr,double angl_isha){
         this.latitude=latitude;
@@ -22,10 +24,18 @@ public class PrayerTimesCalculator{
     //methode qui indique les jours ainsi que les heures des priere
 public ArrayList<Prayer> calculate(LocalDate date){
         ArrayList<Prayer> priere=new ArrayList<>();
-   double d = joursDepuis2000(date);
-System.out.println(decalageHoraire(date));
-System.out.println(calculerDhuhr(d, date));
-        return priere;
+    double d = joursDepuis2000(date);
+    double dhuhr	=calculerDhuhr(d, date);
+    double fajr	=dhuhr - angleHoraire(angl_fajr, d);
+    double lever	=dhuhr - angleHoraire(ANGLE_HORIZON, d);
+    double maghrib	=dhuhr + angleHoraire(ANGLE_HORIZON, d);
+    double isha	=dhuhr + angleHoraire(angl_isha, d);//angle se differe de ANGLE_HORIZON c'est pas comme lever et maghrib
+    System.out.println("Fajr    = " + fajr);
+System.out.println("Lever   = " + lever);
+System.out.println("Dhuhr   = " + dhuhr);
+System.out.println("Maghrib = " + maghrib);
+System.out.println("Isha    = " + isha);
+    return priere;
     
 }
 //transformation de date en jour depuis la date réference 2000
@@ -108,10 +118,23 @@ private double equationDuTemps(double D){
 }
 //calcule de décalage entre heure local et heure de réference mondiale (UTC)
 private double decalageHoraire(LocalDate date){
-      return date.atTime(12, 0).atZone(fuseau_horaire).getOffset().getTotalSeconds() / 3600.0;
+      return date.atTime(12, 0).atZone(ZoneOffset.ofHours(0)).getOffset().getTotalSeconds() / 3600.0;
 }
 private double calculerDhuhr(double D, LocalDate date){
     double dhuhr=12+decalageHoraire(date) - longitude/15 - equationDuTemps(D);
     return fixHour(dhuhr);
+}
+// Math.acos renvoie des radians, il faut convertir en degrés pour les utiliser par la suite dans la formule
+private double arcCosDeg(double x) {
+    return Math.toDegrees(Math.acos(x));
+}
+//pour calculer la durré qui s'écoule entre midi solaire et une angle dans la zone afin de l'ajouter ou retirer de dhuhr
+private double angleHoraire(double angle, double D){
+double delta=declinaison(D);
+double num=-sinDeg(angle)-sinDeg(latitude)*sinDeg(delta);
+double deno=cosDeg(latitude)*cosDeg(delta);
+double M=arcCosDeg(num/deno);
+double duree=M/15;
+return duree;
 }
 }   
