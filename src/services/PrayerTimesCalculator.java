@@ -13,6 +13,7 @@ public class PrayerTimesCalculator{
     private final double angl_fajr;     
     private final double angl_isha;
     private static final double ANGLE_HORIZON=0.8833;//angle pour lever de soleil et marghib
+    private static final double FACTEUR_ASR=1.0;
 
     public PrayerTimesCalculator(double latitude ,double longitude,ZoneId fuseau_horaire ,double angl_fajr,double angl_isha){
         this.latitude=latitude;
@@ -33,8 +34,11 @@ public ArrayList<Prayer> calculate(LocalDate date){
     System.out.println("Fajr    = " + fajr);
 System.out.println("Lever   = " + lever);
 System.out.println("Dhuhr   = " + dhuhr);
+System.out.println("ASR   = " + calculeAsr(d, date));
+
 System.out.println("Maghrib = " + maghrib);
 System.out.println("Isha    = " + isha);
+
     return priere;
     
 }
@@ -123,6 +127,16 @@ private double decalageHoraire(LocalDate date){
 private double calculerDhuhr(double D, LocalDate date){
     double dhuhr=12+decalageHoraire(date) - longitude/15 - equationDuTemps(D);
     return fixHour(dhuhr);
+}
+private double calculeAsr(double D,LocalDate d){
+    double A=declinaison(D);
+    double B =latitude;
+    double C=calculerDhuhr(D, d);
+    double ombre= FACTEUR_ASR + Math.tan(Math.toRadians(Math.abs(latitude - A)));
+    double angl_soleil=arcTan2Deg(1,ombre);
+    double dureeAsr = angleHoraire(-angl_soleil, D);
+      double Asr = C + dureeAsr;
+    return Asr;
 }
 // Math.acos renvoie des radians, il faut convertir en degrés pour les utiliser par la suite dans la formule
 private double arcCosDeg(double x) {
