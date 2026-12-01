@@ -155,13 +155,14 @@ double M=arcCosDeg(num/deno);
 double duree=M/15;
 return duree;
 }
- //conversion des heure décimale en LocalTimeDate : 2026-11-30T15:59
-private LocalDateTime enDateHeure(LocalDate date, double heures,Prayer.Type type) {
-    long minutes = Math.round(heures * 60) + ajustement.getOrDefault(type, 0);
-    return date.atStartOfDay().plusMinutes(minutes);
-}
-//fonction  pour ajouter le décalage en  minutes des priere
+//fonction  pour ajouter le décalage en  minutes des priere,determine ajustement
 public void setAjustement(Prayer.Type type , int minutes){
     ajustement.put(type,minutes);
 }
+ //conversion des heure décimale en LocalTimeDate : 2026-11-30T15:59 en  appliquant un ajustement en minutes
+private LocalDateTime enDateHeure(LocalDate date, double heures,Prayer.Type type) {
+    long minutes = Math.round(heures * 60) + ajustement.getOrDefault(type, 0);//ajout de l'ajustement a l'heure réel calculer 
+    return date.atStartOfDay().plusMinutes(minutes);
+}
+
 }   

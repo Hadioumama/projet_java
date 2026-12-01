@@ -31,9 +31,15 @@ public class ClockTest {
     controller.addListener(panel);
     fenetre.add(panel);
     fenetre.setSize(800, 300);
+    
      PrayerTimesCalculator calc = new PrayerTimesCalculator(34.020882, -6.841650, ZoneId.of("Africa/Casablanca"), 19, 17);
-    System.out.println(calc.calculate(LocalDate.of(2026,11,30)).size()); 
-    for (Prayer p : calc.calculate(LocalDate.of(2026, 11, 30))) {
+     calc.setAjustement(Prayer.Type.SHRQ, 1);
+     calc.setAjustement(Prayer.Type.ASR, -1);
+    calc.setAjustement(Prayer.Type.ISHA, 4);
+    calc.setAjustement(Prayer.Type.MGRB, -1);
+
+    System.out.println(calc.calculate(LocalDate.of(2026,11,2)).size()); 
+    for (Prayer p : calc.calculate(LocalDate.of(2026, 11, 2))) {
     System.out.println(p.getType() + " " + p.getTime());
 }  
 }
