@@ -1,0 +1,51 @@
+package model;
+
+public class Settings {
+
+    // Numéro de chaque prière (même ordre que TAWKIT)
+    public static final int FAJR = 0;
+    public static final int SHRQ = 1;   // lever du soleil
+    public static final int DOHR = 2;
+    public static final int ASSR = 3;
+    public static final int MGRB = 4;
+    public static final int ISHA = 5;
+    public static final int NB_PRIERES = 6;
+
+    private String city;
+    private double latitude;
+    private double longitude;
+    private String language;
+    private int[] adjustments;   // ajustement en minutes, une case par prière
+    private int[] iqama;         // délai d'iqama en minutes, une case par prière
+
+    // Valeurs par défaut (premier lancement, ou fichier absent)
+    public Settings() {
+        this.city = "Fes";
+        this.latitude = 34.03;
+        this.longitude = -5.00;
+        this.language = "fr";
+        this.adjustments = new int[NB_PRIERES];   // six 0
+        this.iqama = new int[NB_PRIERES];
+        iqama[FAJR] = 25;
+        iqama[DOHR] = 15;
+        iqama[ASSR] = 15;
+        iqama[MGRB] = 10;
+        iqama[ISHA] = 15;
+    }
+
+    // Getters
+    public String getCity() { return city; }
+    public double getLatitude() { return latitude; }
+    public double getLongitude() { return longitude; }
+    public String getLanguage() { return language; }
+    public int getAdjustment(int prayer) { return adjustments[prayer]; }
+    public int getIqama(int prayer) { return iqama[prayer]; }
+
+    // Setters
+    public void setCity(String city) { this.city = city; }
+    public void setLatitude(double latitude) { this.latitude = latitude; }
+    public void setLongitude(double longitude) { this.longitude = longitude; }
+    public void setLanguage(String language) { this.language = language; }
+    public void setAdjustment(int prayer, int minutes) { adjustments[prayer] = minutes; }
+    public void setIqama(int prayer, int minutes) { iqama[prayer] = minutes; }
+}
