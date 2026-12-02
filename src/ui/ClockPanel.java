@@ -3,15 +3,19 @@ import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Panel;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatter;//sert a formater et afficher les dates et heures dans unn format lisible et personnalisé
 import java.awt.Font;
 import javax.swing.JPanel;
+import java.awt.FontMetrics;
 import core.ClockListener;
 import java.awt.FontMetrics;//sert a obtenir des informations sur les dimensions du texte afficher(fm.text)
 
 public class ClockPanel extends JPanel implements ClockListener{//ClockPansel respect le format de interface ClockListener
     private static final DateTimeFormatter FORMAT=DateTimeFormatter.ofPattern("HH:mm:ss");
     private String texteHeure = "--:--:--";
+    private static final int TAILLE_REFERENCE = 100;
+    private static final String TEXTE_MODELE = "88:88:88";
+    private static final double MARGE = 0.9;
     //contructeur qui régle le fond noir 
     public ClockPanel(){
         setBackground(Color.BLACK);
@@ -24,16 +28,25 @@ public class ClockPanel extends JPanel implements ClockListener{//ClockPansel re
     }
     @Override 
     // car la méthode remplace celle de Jpannel redéfinir la méthode existant 
-    public void paintComponent(Graphics g){ 
-        g.setFont(new Font("SansSerif", Font.BOLD, 60));  //pour la police de texte    
-        FontMetrics fm=g.getFontMetrics();//récupere les information sur la police utiliser pas Graphics
-        super.paintComponent(g);
-        g.setColor(Color.WHITE);
-        g.setFont(new Font("SansSerif", Font.BOLD, 60));  //pour la police de texte    
-        int x = (getWidth() - fm.stringWidth(texteHeure)) / 2;   //pour régler la position de l'heure au centre 
-        int y = (getHeight() - fm.getHeight()) / 2 +fm.getAscent();   //car java utilise la ligne de base pour déssinner donc on controle la position par fm.getAscent()
-
-        g.drawString(texteHeure,x,y); //pour le texte représentant l'heure sur position x,y(20,80)
+   protected void paintComponent(Graphics g) {
+    super.paintComponent(g);
+    if (getWidth() == 0 || getHeight() == 0) {
+        return;
     }
-
+    g.setFont(policeAdaptee(g, TEXTE_MODELE, getWidth(), getHeight()));
+    g.setColor(Color.WHITE);
+    FontMetrics fm = g.getFontMetrics();
+    int x = (getWidth() - fm.stringWidth(texteHeure)) / 2;
+    int y = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
+    g.drawString(texteHeure, x, y);
+}
+    //méthode pour adapté la police a la taille de l'écran 
+private Font policeAdaptee(Graphics g, String modele, int largeurMax, int hauteurMax) {
+    Font ref = new Font("SansSerif", Font.BOLD, TAILLE_REFERENCE);
+    FontMetrics fm = g.getFontMetrics(ref);
+    double rapportLargeur = (double) largeurMax / fm.stringWidth(modele);
+    double rapportHauteur = (double) hauteurMax / fm.getHeight();
+    float taille = Math.max(1f, (float) (TAILLE_REFERENCE * Math.min(rapportLargeur, rapportHauteur) * MARGE));
+    return ref.deriveFont(taille);
+}
 }
