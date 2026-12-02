@@ -1,47 +1,42 @@
 import core.AppController;
-import core.ClockListener;
+import model.Prayer;
 import services.PrayerTimesCalculator;
 import ui.ClockPanel;
-import  services.PrayerTimesCalculator;
-import model.Prayer;
-import java.time.LocalDate;
-import java.util.List;
-import java.util.ArrayList;
-import java.time.ZoneId;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
+import ui.PrayerTimesPanel;
 
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import javax.swing.JFrame;
+
 public class ClockTest {
 
     public static void main(String[] args) {
+        // le moteur du temps
         AppController controller = new AppController();
-   controller.addListener(new ClockListener() {
-    @Override
-    public void onSecondChanged(LocalDateTime d) {
-        System.out.println(d);
-    }
-     });  
-        controller.start();
-        JFrame fenetre = new JFrame("test");//création de objet fenétre
-        fenetre.setSize(200, 100);
-        fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);//qu'on on clique sur le croix de la fenetre la console s'arréte
-        fenetre.setVisible(true);//affiche la fenetre déja créer
-    ClockPanel panel=new ClockPanel();
-    controller.addListener(panel);
-    fenetre.add(panel);
-    fenetre.setSize(800, 300);
-    
-     PrayerTimesCalculator calc = new PrayerTimesCalculator(34.020882, -6.841650, ZoneId.of("Africa/Casablanca"), 19, 17);
-     calc.setAjustement(Prayer.Type.SHRQ, 1);
-     calc.setAjustement(Prayer.Type.ASR, -1);
-    calc.setAjustement(Prayer.Type.ISHA, 4);
-    calc.setAjustement(Prayer.Type.MGRB, -1);
 
-    System.out.println(calc.calculate(LocalDate.of(2026,11,2)).size()); 
-    for (Prayer p : calc.calculate(LocalDate.of(2026, 11, 2))) {
-    System.out.println(p.getType() + " " + p.getTime());
-}  
+        // les deux panneaux
+        ClockPanel horloge = new ClockPanel();
+        PrayerTimesPanel tableau = new PrayerTimesPanel();
+        tableau.setPreferredSize(new Dimension(0, 120));
+
+        // le calculateur (valeurs de Rabat, angles du Maroc)
+        PrayerTimesCalculator calc = new PrayerTimesCalculator(
+                34.020882, -6.841650, ZoneId.of("Africa/Casablanca"), 19, 17);
+        tableau.setPrieres(calc.calculate(LocalDate.of(2026, 11, 2)));
+
+        // la fenêtre
+        JFrame fenetre = new JFrame("test");
+        fenetre.setSize(800, 300);
+        fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        fenetre.add(horloge, BorderLayout.CENTER);
+        fenetre.add(tableau, BorderLayout.SOUTH);
+
+        // l'horloge reçoit l'heure du moteur
+        controller.addListener(horloge);
+
+        fenetre.setVisible(true);
+        controller.start();
+    }
 }
-}
-  
