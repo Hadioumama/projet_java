@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ArrayList;
 import java.time.ZoneId;
+import java.util.Map;
+import java.util.EnumMap;//claase qui permet de stocker les paires clé,valeur pour associer chaque prriere a une heure
 import java.time.ZoneOffset;
 import java.time.temporal.JulianFields;
 public class PrayerTimesCalculator{
@@ -15,6 +17,7 @@ public class PrayerTimesCalculator{
     private final double angl_isha;
     private static final double ANGLE_HORIZON=0.8833;//angle pour lever de soleil et marghib
     private static final double FACTEUR_ASR=1.0;
+    private final Map<Prayer.Type,Integer> ajustement  =new EnumMap<>(Prayer.Type.class);//liste des minutes de décalage des priere
 
     public PrayerTimesCalculator(double latitude ,double longitude,ZoneId fuseau_horaire ,double angl_fajr,double angl_isha){
         this.latitude=latitude;
@@ -34,12 +37,12 @@ public class PrayerTimesCalculator{
     double lever	=dhuhr - angleHoraire(ANGLE_HORIZON, d);
     double maghrib	=dhuhr + angleHoraire(ANGLE_HORIZON, d);
     double isha	=dhuhr + angleHoraire(angl_isha, d);//angle se differe de ANGLE_HORIZON c'est pas comme lever et maghrib    
-    priere.add(new Prayer(Prayer.Type.FAJR, enDateHeure(date,fajr)));
-    priere.add(new Prayer(Prayer.Type.SHRQ, enDateHeure(date,lever)));
-    priere.add(new Prayer(Prayer.Type.DOHR, enDateHeure(date,dhuhr)));
-    priere.add(new Prayer(Prayer.Type.ASR, enDateHeure(date,Asr)));
-    priere.add(new Prayer(Prayer.Type.MGRB, enDateHeure(date,maghrib)));
-    priere.add(new Prayer(Prayer.Type.ISHA, enDateHeure(date,isha)));
+priere.add(new Prayer(Prayer.Type.FAJR, enDateHeure(date, fajr,    Prayer.Type.FAJR)));
+priere.add(new Prayer(Prayer.Type.SHRQ, enDateHeure(date, lever,   Prayer.Type.SHRQ)));
+priere.add(new Prayer(Prayer.Type.DOHR, enDateHeure(date, dhuhr,   Prayer.Type.DOHR)));
+priere.add(new Prayer(Prayer.Type.ASR, enDateHeure(date, Asr,     Prayer.Type.ASR)));
+priere.add(new Prayer(Prayer.Type.MGRB, enDateHeure(date, maghrib, Prayer.Type.MGRB)));
+priere.add(new Prayer(Prayer.Type.ISHA, enDateHeure(date, isha,    Prayer.Type.ISHA)));
     return priere;
     
 }
@@ -152,9 +155,14 @@ double M=arcCosDeg(num/deno);
 double duree=M/15;
 return duree;
 }
- //conversion des heure décimale en LocalTimeDate : 2026-11-30T15:59
-private LocalDateTime enDateHeure(LocalDate date, double heures) {
-    long minutes = Math.round(heures * 60);
+//fonction  pour ajouter le décalage en  minutes des priere,determine ajustement
+public void setAjustement(Prayer.Type type , int minutes){
+    ajustement.put(type,minutes);
+}
+ //conversion des heure décimale en LocalTimeDate : 2026-11-30T15:59 en  appliquant un ajustement en minutes
+private LocalDateTime enDateHeure(LocalDate date, double heures,Prayer.Type type) {
+    long minutes = Math.round(heures * 60) + ajustement.getOrDefault(type, 0);//ajout de l'ajustement a l'heure réel calculer 
     return date.atStartOfDay().plusMinutes(minutes);
 }
+
 }   
