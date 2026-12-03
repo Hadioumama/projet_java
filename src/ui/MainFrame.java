@@ -7,6 +7,7 @@ import model.Prayer;
 import services.LanguageManager;
 
 
+
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -19,6 +20,8 @@ import java.awt.Color;
 import java.awt.ComponentOrientation;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 import java.util.List;
 
@@ -27,6 +30,8 @@ public class MainFrame extends JFrame {
     private final AppController controller;
     private final Settings settings;
     private final LanguageManager lang;
+    //ecran noir 
+    private final BlackScreenPanel blackScreen = new BlackScreenPanel();
     // Panneau de l'horloge
     private final ClockPanel clockPanel = new ClockPanel();
 
@@ -85,6 +90,29 @@ public class MainFrame extends JFrame {
         // Inscription de l'horloge auprès du contrôleur
         controller.addListener(clockPanel);
         controller.addListener(weatherPanel);
+
+
+        
+        // Écran noir : posé sur la "vitre" de la fenêtre, caché au départ
+        setGlassPane(blackScreen);
+        blackScreen.setVisible(false);
+
+        // Double-clic sur la météo : afficher l'écran noir
+        weatherPanel.addMouseListener(new MouseAdapter() {
+           @Override
+           public void mouseClicked(MouseEvent e) {
+              if (e.getClickCount() == 2) {
+                blackScreen.setVisible(true);
+              }
+            }   
+        });
+
+// Touche B : afficher ou retirer l'écran noir
+getRootPane().registerKeyboardAction(
+        e -> blackScreen.setVisible(!blackScreen.isVisible()),
+        KeyStroke.getKeyStroke("B"),
+        JComponent.WHEN_IN_FOCUSED_WINDOW
+);
         // Touche Echap : arrêter le timer et quitter
         getRootPane().registerKeyboardAction(
                 e -> {
