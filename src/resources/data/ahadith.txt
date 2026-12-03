@@ -1,0 +1,4 @@
+# Un hadith par ligne (UTF-8). Remplace ou complète avec une source de confiance.
+إنما الأعمال بالنيات (رواه البخاري ومسلم)
+خيركم من تعلم القرآن وعلمه (رواه البخاري)
+تبسمك في وجه أخيك صدقة (رواه الترمذي)

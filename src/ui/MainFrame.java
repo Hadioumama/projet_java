@@ -6,6 +6,7 @@ import model.Settings;
 import model.Prayer;
 import services.LanguageManager;
 
+
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -26,7 +27,6 @@ public class MainFrame extends JFrame {
     private final AppController controller;
     private final Settings settings;
     private final LanguageManager lang;
-
     // Panneau de l'horloge
     private final ClockPanel clockPanel = new ClockPanel();
 
@@ -63,11 +63,18 @@ public class MainFrame extends JFrame {
         add(prayerPanel, BorderLayout.CENTER);
 
         // 3. Zone météo provisoire
-        add(creerZoneProvisoire("Météo"), BorderLayout.EAST);
+        WeatherPanel weatherPanel = new WeatherPanel(settings, lang);
+        weatherPanel.setPreferredSize(new Dimension(340, 0));
+        add(weatherPanel, BorderLayout.EAST);
 
         // 4. Zone du texte défilant provisoire
-        add(creerZoneProvisoire("Texte défilant"), BorderLayout.SOUTH);
 
+        TickerPanel tickerPanel = new TickerPanel(lang);
+        tickerPanel.setPreferredSize(new Dimension(0, 70));
+        tickerPanel.setAnnonces(List.of(
+        "Bienvenue à la mosquée",
+        "Veuillez éteindre vos téléphones"));   // exemples provisoires
+        add(tickerPanel, BorderLayout.SOUTH);
         // Gestion des langues de droite à gauche
         if (lang.isRightToLeft()) {
             applyComponentOrientation(
@@ -77,7 +84,7 @@ public class MainFrame extends JFrame {
 
         // Inscription de l'horloge auprès du contrôleur
         controller.addListener(clockPanel);
-
+        controller.addListener(weatherPanel);
         // Touche Echap : arrêter le timer et quitter
         getRootPane().registerKeyboardAction(
                 e -> {
