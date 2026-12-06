@@ -10,6 +10,7 @@ import java.awt.Dimension;
 import java.time.LocalDate;
 
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 import java.time.LocalDateTime;
 import javax.swing.JFrame;
@@ -42,13 +43,16 @@ public class ClockTest {
 
         fenetre.setVisible(true);
         controller.start();
-      NextPrayerPanel compteARebours = new NextPrayerPanel();
-compteARebours.setPrieres(prieres);
+NextPrayerPanel compteARebours = new NextPrayerPanel();
+List<Prayer> deuxJours = new ArrayList<>(calc.calculate(LocalDate.of(2026, 12, 6)));
+    compteARebours.setPrieres(deuxJours);
 
-compteARebours.onSecondChanged(LocalDateTime.of(2026, 12, 6, 4, 0));    // FAJR
-compteARebours.onSecondChanged(LocalDateTime.of(2026, 12, 6, 10, 0));   // DOHR
-compteARebours.onSecondChanged(LocalDateTime.of(2026, 12, 6, 16, 0));   // MGRB
-compteARebours.onSecondChanged(LocalDateTime.of(2026, 12, 6, 22, 0));   // aucune
+deuxJours.addAll(calc.calculate(LocalDate.of(2026, 12, 7)));
+compteARebours.onSecondChanged(LocalDateTime.of(2026, 12, 6, 4, 0, 0));
+compteARebours.onSecondChanged(LocalDateTime.of(2026, 12, 6, 4, 0, 30));
+compteARebours.onSecondChanged(LocalDateTime.of(2026, 12, 6, 16, 0, 0));
+compteARebours.onSecondChanged(LocalDateTime.of(2026, 12, 6, 22, 0, 0));
+compteARebours.onSecondChanged(LocalDateTime.of(2026, 12, 7, 0, 30, 0));
 
 }
 }
