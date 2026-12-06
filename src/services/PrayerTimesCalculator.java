@@ -166,11 +166,10 @@ private LocalDateTime enDateHeure(LocalDate date, double heures,Prayer.Type type
 }
 
 //méthode pour savoir la prochaine priere
-public Prayer prochainePriere(List<Prayer> priere,LocalDateTime instantpriere){
-    int i;
-  for ( i=0;i<priere.size();i++){
-   if (priere.get(i).getTime().isAfter(instantpriere)) {
-            return priere.get(i);//retourne immédiatement heure apres instant donné
+public static  Prayer prochainePriere(List<Prayer> priere,LocalDateTime instantpriere){
+   for (Prayer p : priere){
+   if (p.getTime().isAfter(instantpriere)) {
+            return p;//retourne immédiatement heure apres instant donné
         }
   }
     return null;//retourne null car il s'occupe de la liste de ce jour et ne pas de jour suivant pour qu'il retourne fajr

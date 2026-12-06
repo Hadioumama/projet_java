@@ -29,7 +29,8 @@ public class ClockTest {
         // le calculateur (valeurs de Rabat, angles du Maroc)
         PrayerTimesCalculator calc = new PrayerTimesCalculator(
                 34.020882, -6.841650, ZoneId.of("Africa/Casablanca"), 19, 17);
-        List<Prayer> prieres = calc.calculate(LocalDate.of(2026,12, 6));        tableau.setPrieres(prieres);
+        List<Prayer> prieres = calc.calculate(LocalDate.of(2026,12, 6));      
+          tableau.setPrieres(prieres);
         // la fenêtre
         JFrame fenetre = new JFrame("test");
         fenetre.setSize(800, 300);
@@ -41,18 +42,13 @@ public class ClockTest {
 
         fenetre.setVisible(true);
         controller.start();
-       LocalDateTime maintenant = LocalDateTime.now(
-        ZoneId.of("Africa/Casablanca")
-);
-Prayer P = calc.prochainePriere(prieres, maintenant);
-if (P != null) {
-    System.out.println("Prochaine prière : " + P.getType());
-    System.out.println("Heure : " + P.getTime());
-} else {
-    System.out.println("Aucune prière restante aujourd'hui.");
-}
-NextPrayerPanel compteARebours = new NextPrayerPanel();
-        compteARebours.setPrieres(calc.calculate(LocalDate.of(2026, 12, 6)));
-        controller.addListener(compteARebours);
+      NextPrayerPanel compteARebours = new NextPrayerPanel();
+compteARebours.setPrieres(prieres);
+
+compteARebours.onSecondChanged(LocalDateTime.of(2026, 12, 6, 4, 0));    // FAJR
+compteARebours.onSecondChanged(LocalDateTime.of(2026, 12, 6, 10, 0));   // DOHR
+compteARebours.onSecondChanged(LocalDateTime.of(2026, 12, 6, 16, 0));   // MGRB
+compteARebours.onSecondChanged(LocalDateTime.of(2026, 12, 6, 22, 0));   // aucune
+
 }
 }
