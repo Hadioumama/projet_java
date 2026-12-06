@@ -3,6 +3,7 @@ import model.Prayer;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.time.ZoneId;
 import java.util.Map;
@@ -165,4 +166,16 @@ private LocalDateTime enDateHeure(LocalDate date, double heures,Prayer.Type type
     return date.atStartOfDay().plusMinutes(minutes);
 }
 
-}   
+//méthode pour savoir la prochaine priere
+public static  Prayer prochainePriere(List<Prayer> priere,LocalDateTime instantpriere){
+   for (Prayer p : priere){
+   if (p.getTime().isAfter(instantpriere)) {
+            return p;//retourne immédiatement heure apres instant donné
+        }
+  }
+    return null;//retourne null car il s'occupe de la liste de ce jour et ne pas de jour suivant pour qu'il retourne fajr
+}  
+private String formater(Duration d) {
+    return String.format("%d:%02d:%02d", d.toHours(), d.toMinutesPart(), d.toSecondsPart());
+}
+}

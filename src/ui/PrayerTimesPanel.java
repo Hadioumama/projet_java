@@ -17,9 +17,9 @@ public class PrayerTimesPanel extends JPanel {
 
     private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("HH:mm");//pour convertir LocalDateTime en texte HH:mm, créé une seule fois
     private static final int TAILLE_REFERENCE = 100;
-    private static final double MARGE = 0.8;
+    private static final double MARGE = 0.8;//réduit légérement la taille pour éviter qui dépasse la zonz
     private static final String MODELE_HEURE = "88:88";
-    private static final String MODELE_NOM = "Lever du soleil";
+    private static final String MODELE_NOM = "Lever du soleil";//pour récuperer la police d'un texte référence relativement long
 
     private static final String[] NOMS = {
         "FAJR", "SHRQ", "DOHR", "ASR", "MGRB", "ISHA"
@@ -32,34 +32,27 @@ public class PrayerTimesPanel extends JPanel {
     public void setPrieres(List<Prayer> prieres) {
         this.prieres = new ArrayList<>(prieres);
         repaint();
-    }//méthode de calcule de la police 
-    private Font policeAdaptee(Graphics g, String modele, int largeurMax, int hauteurMax) {
-    Font ref = new Font("SansSerif", Font.BOLD, TAILLE_REFERENCE);
-    FontMetrics fm = g.getFontMetrics(ref);
-    double rapportLargeur = (double) largeurMax / fm.stringWidth(modele);
-    double rapportHauteur = (double) hauteurMax / fm.getHeight();
-    float taille = Math.max(1f,
-            (float) (TAILLE_REFERENCE * Math.min(rapportLargeur, rapportHauteur) * MARGE));
+    }//méthode de calcule de la police de texte
+    private Font policeAdaptee(Graphics g, String modele, int largeurMax, int hauteurMax) {//largeur max disponible pour afficher le texte 
+    Font ref = new Font("SansSerif", Font.BOLD, TAILLE_REFERENCE);//création de la police  de référence
+    FontMetrics fm = g.getFontMetrics(ref);//mesure de dimension référence
+    double rapportLargeur = (double) largeurMax / fm.stringWidth(modele);//rapport entre largeur maximal dispo et la largeur réelle de texte avec la police de référence pour connaitre combien on peut augmenter le texte par rapport a la taille ref
+    double rapportHauteur = (double) hauteurMax / fm.getHeight();//méme pricipe que largeur
+    float taille = Math.max(1f,//pour garantit que la taille finale ne sera jamais inférieure à 1.
+            (float) (TAILLE_REFERENCE * Math.min(rapportLargeur, rapportHauteur) * MARGE));//min:ne pas dépasser la largeur et la logeur dispo
     return ref.deriveFont(taille);
    }
-    //partager la hauteur  entre deux zones : 40% pour nome et aussi pour l'heure
-    int hauteurNom = (int) (getHeight() * 0.4);
-    int hauteurHeure = getHeight() - hauteurNom;
-    
     @Override
-    protected void paintComponent(Graphics g) {
+    protected void paintComponent(Graphics g) {//g: composant graphique
         super.paintComponent(g);
-        int largeurCase = getWidth() / prieres.size();
+        int largeurCase = getWidth() / prieres.size();//diviser la lageur en 6 colone de priere égaux
+            //partager la hauteur  entre deux zones : 40% pour nome et reste pour l'heure
           int hauteurNom = (int) (getHeight() * 0.4);
-    int hauteurHeure = getHeight() - hauteurNom;
+           int hauteurHeure = getHeight() - hauteurNom;
 
         if (prieres == null || prieres.isEmpty()) {
             return;
         }
-         //largeur d'une colonne du panneau diviser en 6 partie égaux
-        
-       
-
     Font policeNom = policeAdaptee(g, MODELE_NOM, largeurCase, hauteurNom);
     Font policeHeure = policeAdaptee(g, MODELE_HEURE, largeurCase, hauteurHeure);
     FontMetrics fmNom = g.getFontMetrics(policeNom);
@@ -73,7 +66,7 @@ public class PrayerTimesPanel extends JPanel {
 
     g.setFont(policeNom);
     g.setColor(Color.LIGHT_GRAY);
-    g.drawString(nom, debutCase + (largeurCase - fmNom.stringWidth(nom)) / 2, yNom);
+    g.drawString(nom, debutCase + (largeurCase - fmNom.stringWidth(nom)) / 2, yNom);//(str,x,y)
 
     g.setFont(policeHeure);
     g.setColor(Color.WHITE);
