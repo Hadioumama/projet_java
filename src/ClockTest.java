@@ -3,8 +3,8 @@ import core.AppController;
 import model.Prayer;
 import services.PrayerTimesCalculator;
 import ui.ClockPanel;
+import ui.NextPrayerPanel;
 import ui.PrayerTimesPanel;
-
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.time.LocalDate;
@@ -51,8 +51,8 @@ if (P != null) {
 } else {
     System.out.println("Aucune prière restante aujourd'hui.");
 }
-
-
- 
-    }
+NextPrayerPanel compteARebours = new NextPrayerPanel();
+        compteARebours.setPrieres(calc.calculate(LocalDate.of(2026, 12, 6)));
+        controller.addListener(compteARebours);
+}
 }
