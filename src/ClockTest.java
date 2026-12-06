@@ -1,6 +1,7 @@
 
 import core.AppController;
 import model.Prayer;
+import services.LanguageManager;
 import services.PrayerTimesCalculator;
 import ui.ClockPanel;
 import ui.NextPrayerPanel;
@@ -43,8 +44,11 @@ public class ClockTest {
 
         fenetre.setVisible(true);
         controller.start();
+        
 NextPrayerPanel compteARebours = new NextPrayerPanel();
 List<Prayer> deuxJours = new ArrayList<>(calc.calculate(LocalDate.of(2026, 12, 6)));
+LanguageManager langue = new LanguageManager("ar");
+compteARebours.setLanguageManager(langue);
     compteARebours.setPrieres(deuxJours);
 
 deuxJours.addAll(calc.calculate(LocalDate.of(2026, 12, 7)));
