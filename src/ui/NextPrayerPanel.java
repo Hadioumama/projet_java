@@ -64,8 +64,9 @@ private String nomPriere(Prayer.Type typepriere){
    if (langue==null){
     return typepriere.name();//car enum posséde méthode name()
    }
-   return langue.get(typepriere.name().toLowerCase());
+   return langue.get("prayer."+typepriere.name().toLowerCase());
 }
+//dessin de temps restant  avec texte de la priere attendue 
 protected void paintComponent(Graphics g){
     super.paintComponent(g);
         if (getWidth()==0||getHeight()==0){
