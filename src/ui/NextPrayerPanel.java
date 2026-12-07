@@ -15,7 +15,7 @@ import java.util.List;
 import javax.swing.JPanel;
 public class  NextPrayerPanel extends JPanel implements ClockListener{
    List <Prayer> priere=new ArrayList<>();//liste des priere
-   private String temps="--:--:--";
+   private String temps="--:--";
    private String nompriere = "  ";
    private Prayer prochaine;
    private String texteReste = "--:--"; //texte de priere prochaine qui s'affiche dans le cercle 
@@ -46,7 +46,7 @@ public void onSecondChanged(LocalDateTime dateActuelle) {
    texteEtiquete="" ;
     prochaine = PrayerTimesCalculator.prochainePriere(priere, dateActuelle);
     if (prochaine == null) {
-     texteReste = "--:--:--";
+     texteReste = "--:--";
     } else {
     texteReste = formater(Duration.between(dateActuelle, prochaine.getTime()));
      texteEtiquete= "Reste avant " + nomPriere(prochaine.getType());
@@ -58,13 +58,13 @@ public void setPrieres(List<Prayer> priere) {
     this.priere = priere;
 }
 private String formater(Duration d) {
-    return String.format("%d:%02d:%02d", d.toHours(), d.toMinutesPart(), d.toSecondsPart());
+    return String.format("%d:%02d", d.toHours(), d.toMinutesPart());
 }
 private String nomPriere(Prayer.Type typepriere){
    if (langue==null){
     return typepriere.name();//car enum posséde méthode name()
    }
-   return langue.get("prayer." + typepriere.name().toLowerCase());
+   return langue.get(typepriere.name().toLowerCase());
 }
 protected void paintComponent(Graphics g){
     super.paintComponent(g);
@@ -86,9 +86,6 @@ protected void paintComponent(Graphics g){
         g.setColor(Color.white);
         int xTemps=(getWidth() - fmTemps.stringWidth(texteReste)) / 2;
         g.drawString(texteReste,xTemps, yTemps);
-        //dessine de texte
-        g.setFont(policeEtiquette);
-        g.setColor(Color.LIGHT_GRAY);
        //dessine de texte
         g.setFont(policeEtiquette);
         g.setColor(Color.LIGHT_GRAY);
