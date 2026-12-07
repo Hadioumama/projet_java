@@ -1,6 +1,6 @@
 
 package ui;
-
+import  services.LanguageManager;
 import javax.swing.JPanel;
 import java.awt.Color;
 import java.awt.Graphics;
@@ -20,11 +20,10 @@ public class PrayerTimesPanel extends JPanel {
     private static final double MARGE = 0.8;//réduit légérement la taille pour éviter qui dépasse la zonz
     private static final String MODELE_HEURE = "88:88";
     private static final String MODELE_NOM = "Lever du soleil";//pour récuperer la police d'un texte référence relativement long
-
-    private static final String[] NOMS = {
-        "FAJR", "SHRQ", "DOHR", "ASR", "MGRB", "ISHA"
-    };//texte de chaque  priere (FAJR: indice 0)
+    private  LanguageManager langue;
+    
     //constructeur : Fond noir 
+    
     public PrayerTimesPanel() {
         setBackground(Color.BLACK);
     }
@@ -42,6 +41,15 @@ public class PrayerTimesPanel extends JPanel {
             (float) (TAILLE_REFERENCE * Math.min(rapportLargeur, rapportHauteur) * MARGE));//min:ne pas dépasser la largeur et la logeur dispo
     return ref.deriveFont(taille);
    }
+   public void setLanguageManager(LanguageManager langue) {
+    this.langue = langue;
+}
+private String nom(Prayer.Type type){
+   if (langue==null){
+    return type.name();//car enum posséde méthode name()
+   }
+   return langue.get("prayer."+type.name().toLowerCase());
+}
     @Override
     protected void paintComponent(Graphics g) {//g: composant graphique
         super.paintComponent(g);
@@ -61,7 +69,7 @@ public class PrayerTimesPanel extends JPanel {
     int yHeure = hauteurNom + (hauteurHeure - fmHeure.getHeight()) / 2 + fmHeure.getAscent();
         for (int i = 0; i < prieres.size(); i++) {
     int debutCase = i * largeurCase;
-    String nom = NOMS[i];
+    String nom = nom(prieres.get(i).getType());
     String heure = prieres.get(i).getTime().format(FORMAT);
 
     g.setFont(policeNom);

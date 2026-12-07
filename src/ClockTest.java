@@ -31,7 +31,7 @@ public class ClockTest {
         // le calculateur (valeurs de Rabat, angles du Maroc)
         PrayerTimesCalculator calc = new PrayerTimesCalculator(
                 34.020882, -6.841650, ZoneId.of("Africa/Casablanca"), 19, 17);
-        List<Prayer> prieres = calc.calculate(LocalDate.of(2026,12, 6));      
+        List<Prayer> prieres = calc.calculate(LocalDate.of(2026, 12, 7));      
           tableau.setPrieres(prieres);
         // la fenêtre
         JFrame fenetre = new JFrame("test");
@@ -47,7 +47,6 @@ public class ClockTest {
         
 NextPrayerPanel compteARebours = new NextPrayerPanel();
 compteARebours.setPreferredSize(new Dimension(0, 120));
-compteARebours.setLanguageManager(new LanguageManager("fr"));
 List<Prayer> deuxJours = new ArrayList<>(calc.calculate(LocalDate.now()));
 deuxJours.addAll(calc.calculate(LocalDate.now().plusDays(1)));
 compteARebours.setPrieres(deuxJours);
@@ -56,12 +55,15 @@ controller.addListener(compteARebours);
 
 // Initialiser immédiatement le compte à rebours
 compteARebours.onSecondChanged(LocalDateTime.now());
-
+LanguageManager langue = new LanguageManager("fr");
+compteARebours.setLanguageManager(langue);
+tableau.setLanguageManager(langue);
 fenetre.add(compteARebours, BorderLayout.NORTH);
 fenetre.add(tableau, BorderLayout.SOUTH);
 
 fenetre.pack();
 fenetre.setLocationRelativeTo(null);
 fenetre.setVisible(true);
+
 }
 }
