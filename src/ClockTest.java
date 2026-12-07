@@ -46,17 +46,22 @@ public class ClockTest {
         controller.start();
         
 NextPrayerPanel compteARebours = new NextPrayerPanel();
-List<Prayer> deuxJours = new ArrayList<>(calc.calculate(LocalDate.of(2026, 12, 6)));
-LanguageManager langue = new LanguageManager("ar");
-compteARebours.setLanguageManager(langue);
-    compteARebours.setPrieres(deuxJours);
+compteARebours.setPreferredSize(new Dimension(0, 120));
+compteARebours.setLanguageManager(new LanguageManager("fr"));
+List<Prayer> deuxJours = new ArrayList<>(calc.calculate(LocalDate.now()));
+deuxJours.addAll(calc.calculate(LocalDate.now().plusDays(1)));
+compteARebours.setPrieres(deuxJours);
 
-deuxJours.addAll(calc.calculate(LocalDate.of(2026, 12, 7)));
-compteARebours.onSecondChanged(LocalDateTime.of(2026, 12, 6, 4, 0, 0));
-compteARebours.onSecondChanged(LocalDateTime.of(2026, 12, 6, 4, 0, 30));
-compteARebours.onSecondChanged(LocalDateTime.of(2026, 12, 6, 16, 0, 0));
-compteARebours.onSecondChanged(LocalDateTime.of(2026, 12, 6, 22, 0, 0));
-compteARebours.onSecondChanged(LocalDateTime.of(2026, 12, 7, 0, 30, 0));
+controller.addListener(compteARebours);
 
+// Initialiser immédiatement le compte à rebours
+compteARebours.onSecondChanged(LocalDateTime.now());
+
+fenetre.add(compteARebours, BorderLayout.NORTH);
+fenetre.add(tableau, BorderLayout.SOUTH);
+
+fenetre.pack();
+fenetre.setLocationRelativeTo(null);
+fenetre.setVisible(true);
 }
 }
