@@ -5,7 +5,7 @@ public class Prayer{
     public enum Type{  FAJR, SHRQ, DOHR, ASR, MGRB, ISHA, NISF, TULT}
     private final Type  type;//enumeration appelé type 
     private final LocalDateTime heure_priere;
- public Prayer(Type type, LocalDateTime time){
+    public Prayer(Type type, LocalDateTime time){
     this.type=type;
     this.heure_priere=time;
  

@@ -1,5 +1,6 @@
 
 import core.AppController;
+import core.StateManager;
 import model.Prayer;
 import services.LanguageManager;
 import services.PrayerTimesCalculator;
@@ -31,7 +32,7 @@ public class ClockTest {
         // le calculateur (valeurs de Rabat, angles du Maroc)
         PrayerTimesCalculator calc = new PrayerTimesCalculator(
                 34.020882, -6.841650, ZoneId.of("Africa/Casablanca"), 19, 17);
-        List<Prayer> prieres = calc.calculate(LocalDate.of(2026, 12, 7));      
+        List<Prayer> prieres = calc.calculate(LocalDate.of(2026, 12, 8));      
           tableau.setPrieres(prieres);
         // la fenêtre
         JFrame fenetre = new JFrame("test");
@@ -64,6 +65,35 @@ fenetre.add(tableau, BorderLayout.SOUTH);
 fenetre.pack();
 fenetre.setLocationRelativeTo(null);
 fenetre.setVisible(true);
+StateManager etats = new StateManager();
+LocalDate jour = LocalDate.of(2026, 12, 8);
+List<Prayer> listeEtats = new ArrayList<>(calc.calculate(jour));
+listeEtats.addAll(calc.calculate(jour.plusDays(1)));
+etats.setPrieres(listeEtats);
+etats.setDelaiIqama(Prayer.Type.FAJR, 25);
+etats.setDelaiIqama(Prayer.Type.DOHR, 15);
+etats.setDelaiIqama(Prayer.Type.ASR, 15);
+etats.setDelaiIqama(Prayer.Type.MGRB, 10);
+etats.setDelaiIqama(Prayer.Type.ISHA, 15);
+etats.addStateListener((etat, priere) ->
+    System.out.println("CHANGEMENT : " + etat + " "
+        + (priere == null ? "aucune" : priere.getType())));
 
+etats.onSecondChanged(jour.atTime(4, 0, 0));
+etats.onSecondChanged(jour.atTime(5, 46, 0));
+etats.onSecondChanged(jour.atTime(6, 10, 59));
+etats.onSecondChanged(jour.atTime(6, 11, 0));
+etats.onSecondChanged(jour.atTime(6, 11, 30));
+etats.onSecondChanged(jour.atTime(6, 20, 59));
+etats.onSecondChanged(jour.atTime(6, 21, 0));
+etats.onSecondChanged(jour.atTime(7, 30, 0));
+etats.onSecondChanged(jour.atTime(12, 20, 0));
+etats.onSecondChanged(jour.atTime(12, 34, 0));
+etats.onSecondChanged(jour.atTime(17, 30, 0));
+etats.onSecondChanged(jour.atTime(22, 0, 0));
+etats.addStateListener((etat, priere) ->
+    System.out.println("CHANGEMENT : " + etat + " "
+        + (priere == null ? "aucune" : priere.getType())));
 }
+
 }

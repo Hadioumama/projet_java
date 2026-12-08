@@ -5,15 +5,17 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class StateManager implements ClockListener {
 public enum State {NORMAL, IQAMA, PRAYER};
 private EnumMap<Prayer.Type, Integer> delaisIqama= new EnumMap<>(Prayer.Type.class);//délais iqama associe a chaque priere
 private static final int DUREE_PRIERE = 10;//duré de la priere 10 min par défaut
 private State etatActuel = State.NORMAL;//mémorise l'état actuel de l'application
-private List<StateListener> listeners = new ArrayList<>(); //les  objets qui vont etre informé lorsque état  change  
+private List<StateListener> listeners = new CopyOnWriteArrayList<>(); //les  objets qui vont etre informé lorsque état  change  
 private List<Prayer> prieres = new ArrayList<>();
 private Prayer priereConcernee=null;
+
 
 
 public interface StateListener {
@@ -30,8 +32,11 @@ public void setDelaiIqama(Prayer.Type type, int delai){
 
 }
 // inscrire un écouteur qui sera informé lorsque l'état de l'application change 
-public void addStateListener(StateListener listener){
-     listeners.add(listener);
+public void addStateListener(StateListener listener) {
+    if (listener == null || listeners.contains(listener)) {
+        return;
+    }
+    listeners.add(listener);
 }
 //pour distinguer les5 prieres qui déclenchent adhan(vraie pour FAJR, DOHR, ASSR, MGRB et ISHA)
 private boolean aAdhan(Prayer.Type type) {
@@ -78,11 +83,26 @@ if (derniere==null){
      priereConcernee=null;
     return State.NORMAL;
 }
+//informé tout les écouteur inscrit lorsqu'un changement d'état doit être signalé.
+private  void notifier(){
+     for (StateListener listener : listeners) {
+        listener.onStateChanged(etatActuel, priereConcernee);
+    }
+}
 @Override
-public void onSecondChanged(LocalDateTime date) {
-    State etatAPP=calculerEtat(date);
-    System.out.println(date + " -> " + etatAPP + " "
-        + (priereConcernee == null ? "aucune" : priereConcernee.getType()));
- }
 
+public void onSecondChanged(LocalDateTime date) {
+    // Mémoriser l'ancienne prière
+    Prayer anciennePriere = priereConcernee;
+    // Calculer le nouvel état
+    State nouvelEtat = calculerEtat(date);
+    //Vérifier si l'état ou la prière a changé
+    if (nouvelEtat != etatActuel || priereConcernee != anciennePriere) {
+        // Mettre à jour l'état actuel
+        etatActuel = nouvelEtat;
+        // Prévenir les écouteurs
+        notifier();
+    }
+
+ }
 }

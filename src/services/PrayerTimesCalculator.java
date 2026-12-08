@@ -175,7 +175,5 @@ public static  Prayer prochainePriere(List<Prayer> priere,LocalDateTime instantp
   }
     return null;//retourne null car il s'occupe de la liste de ce jour et ne pas de jour suivant pour qu'il retourne fajr
 }  
-private String formater(Duration d) {
-    return String.format("%d:%02d:%02d", d.toHours(), d.toMinutesPart(), d.toSecondsPart());
-}
+
 }
