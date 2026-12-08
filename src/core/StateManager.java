@@ -67,9 +67,8 @@ if (derniere==null){
     return State.NORMAL;
 }
 //calculer la fin de l'iqama=d'attent configuré + heure de adhan
-  int delai  =delaisIqama.getOrDefault(derniere.getType(), 0);//retourne délai d'attente entre l'Adhan et l'Iqama pour la dernière prière concernée 0 si aucun délai n'est determiner
-  LocalDateTime iqamaFin = derniere.getTime().plusMinutes(delai);
-  LocalDateTime priereFin= iqamaFin.plusMinutes(DUREE_PRIERE);
+  LocalDateTime iqamaFin = finIqama(derniere);
+LocalDateTime priereFin= iqamaFin.plusMinutes(DUREE_PRIERE);
     //determiner si on est a l'iqama ou Prayer
   if (instant.isBefore(iqamaFin)) {
         priereConcernee = derniere;
@@ -103,6 +102,16 @@ public void onSecondChanged(LocalDateTime date) {
         // Prévenir les écouteurs
         notifier();
     }
-
  }
+ public LocalDateTime getFinIqama(){
+    if(priereConcernee==null){
+        return null;
+    }
+      return finIqama(priereConcernee);
+ }
+ private LocalDateTime finIqama(Prayer prayer) {
+    int delai = delaisIqama.getOrDefault(prayer.getType(), 0);
+
+    return prayer.getTime().plusMinutes(delai);
+}
 }
