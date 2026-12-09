@@ -15,7 +15,11 @@ private State etatActuel = State.NORMAL;//mémorise l'état actuel de l'applicat
 private List<StateListener> listeners = new CopyOnWriteArrayList<>(); //les  objets qui vont etre informé lorsque état  change  
 private List<Prayer> prieres = new ArrayList<>();
 private Prayer priereConcernee=null;
+private LocalDateTime instantCourant;
 
+public LocalDateTime getInstantCourant() {//détecter le moment de changement d'état
+    return instantCourant;
+}
 
 
 public interface StateListener {
@@ -94,6 +98,7 @@ private  void notifier(){
 @Override
 
 public void onSecondChanged(LocalDateTime date) {
+    instantCourant = date;
     // Mémoriser l'ancienne prière
     Prayer anciennePriere = priereConcernee;
     // Calculer le nouvel état

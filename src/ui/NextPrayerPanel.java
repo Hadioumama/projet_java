@@ -10,7 +10,6 @@ import services.PrayerTimesCalculator;
 import services.LanguageManager;
 import java.util.ArrayList;
 import java.time.Duration;
-import java.awt.Color;
 import java.util.List;
 import javax.swing.JPanel;
 public class  NextPrayerPanel extends JPanel implements ClockListener{
@@ -21,9 +20,9 @@ public class  NextPrayerPanel extends JPanel implements ClockListener{
    private String texteReste = "--:--"; //texte de priere prochaine qui s'affiche dans le cercle 
    private String texteEtiquete=" " ;
    private static final int TAILLE_REFERENCE = 100;
-private static final double MARGE = 0.9;
-private static final String MODELE_TEMPS = "88:88";
-private static final String MODELE_ETIQUETTE = "Reste avant Lever du soleil";
+   private static final double MARGE = 0.9;
+   private static final String MODELE_TEMPS = "88:88";
+   private static final String MODELE_ETIQUETTE = "Reste avant Lever du soleil";
    private LanguageManager langue;
    //le constructeur
    public NextPrayerPanel() {

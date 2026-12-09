@@ -21,7 +21,7 @@ import javax.swing.JPanel;
 public class TestApplication {
 
     // 0 en fonctionnement normal. Pour le test B (voir plus bas), mettre 700.
-    private static final int SUPPLEMENT_IQAMA = 700;
+    private static final int SUPPLEMENT_IQAMA=0;
 
     public static void main(String[] args) {
         AppController controller = new AppController();
