@@ -176,4 +176,14 @@ public static  Prayer prochainePriere(List<Prayer> priere,LocalDateTime instantp
     return null;//retourne null car il s'occupe de la liste de ce jour et ne pas de jour suivant pour qu'il retourne fajr
 }  
 
+
+//L'action : recalculer et distribuer les listes des prieres
+//une méthode qui concat&ne plusieurs jours
+public List<Prayer> calculateJours(LocalDate premierJour, int nombreJours) {
+    List<Prayer> resultat = new ArrayList<>();
+    for (int i = 0; i < nombreJours; i++) {
+        resultat.addAll(calculate(premierJour.plusDays(i)));
+    }
+    return resultat;
+}
 }
