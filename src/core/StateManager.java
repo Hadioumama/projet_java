@@ -99,8 +99,7 @@ public void onSecondChanged(LocalDateTime date) {
     // Calculer le nouvel état
     State nouvelEtat = calculerEtat(date);
     //Vérifier si l'état ou la prière a changé
-    if (nouvelEtat != etatActuel || priereConcernee != anciennePriere) {
-        // Mettre à jour l'état actuel
+if (nouvelEtat != etatActuel || !memePriere(priereConcernee, anciennePriere)) {        // Mettre à jour l'état actuel
         etatActuel = nouvelEtat;
         // Prévenir les écouteurs
         notifier();
@@ -116,5 +115,12 @@ public void onSecondChanged(LocalDateTime date) {
     int delai = delaisIqama.getOrDefault(prayer.getType(), 0);
 
     return prayer.getTime().plusMinutes(delai);
+}
+//deux prières de même type et même heure sont considérées comme identiques, donc aucun faux signal pour ne pas avoir déclencher l'adhan deux fois, ni changer d'écran deux fois,
+private boolean memePriere(Prayer a, Prayer b) {
+    if (a == null || b == null) {
+        return a == b;
+    }
+    return a.getType() == b.getType() && a.getTime().equals(b.getTime());
 }
 }
