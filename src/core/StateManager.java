@@ -10,7 +10,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class StateManager implements ClockListener {
 public enum State {NORMAL, IQAMA, PRAYER};
 private EnumMap<Prayer.Type, Integer> delaisIqama= new EnumMap<>(Prayer.Type.class);//délais iqama associe a chaque priere
-private static final int DUREE_PRIERE = 10;//duré de la priere 10 min par défaut
+private int dureePriere = 10;//duré de la priere 10 min par défaut
 private State etatActuel = State.NORMAL;//mémorise l'état actuel de l'application
 private List<StateListener> listeners = new CopyOnWriteArrayList<>(); //les  objets qui vont etre informé lorsque état  change  
 private List<Prayer> prieres = new ArrayList<>();
@@ -57,6 +57,9 @@ private Prayer dernierePriereAvecAdhan(LocalDateTime instant){
    }
     return derniere;
 }
+public void setDureePriere(int minutes) {
+    this.dureePriere = minutes;
+}
 //determine automatiquement l'état de l'application en fonction de l'heure actuelle et des horaires de priere
 private State calculerEtat(LocalDateTime instant){
 //cherche dernier priere qui posséde adhan
@@ -68,7 +71,7 @@ if (derniere==null){
 }
 //calculer la fin de l'iqama=d'attent configuré + heure de adhan
   LocalDateTime iqamaFin = finIqama(derniere);
-LocalDateTime priereFin= iqamaFin.plusMinutes(DUREE_PRIERE);
+LocalDateTime priereFin= iqamaFin.plusMinutes(dureePriere );
     //determiner si on est a l'iqama ou Prayer
   if (instant.isBefore(iqamaFin)) {
         priereConcernee = derniere;
