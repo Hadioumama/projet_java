@@ -50,8 +50,9 @@ public class TestApplication {
          dateHijri.setHorizontalAlignment(JLabel.CENTER);
          dateHijri.setText(hijri.getDateHijriTexte(LocalDate.now()));
         dateHijri.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 20));
-        dateHijri.setPreferredSize(new Dimension(0, 40));
-        dateHijri.setForeground(Color.WHITE);
+       dateHijri.setForeground(Color.WHITE);
+          dateHijri.setBackground(Color.BLACK);
+        dateHijri.setOpaque(true);
          adhan.charger("src/resources/audio/adhan.wav");
         SoundPlayer sonIqama = new SoundPlayer();
         sonIqama.charger("src/resources/audio/iqama.wav");
@@ -83,24 +84,8 @@ public class TestApplication {
         // les trois écrans
         JPanel haut = new JPanel(new BorderLayout());
 
-
-dateHijri.setText("TEST AFFICHAGE DATE HIJRI");
-
-dateHijri.setHorizontalAlignment(JLabel.CENTER);
-
-dateHijri.setFont(
-    new java.awt.Font("Arial", java.awt.Font.BOLD, 25)
-);
-
-dateHijri.setForeground(Color.YELLOW);
-
-dateHijri.setBackground(Color.BLUE);
-
-dateHijri.setOpaque(true);
-
-dateHijri.setPreferredSize(new Dimension(0, 60));
-
-dateHijri.setVisible(true);
+haut.add(compteARebours, BorderLayout.CENTER);
+haut.add(dateHijri, BorderLayout.SOUTH);
 
 JPanel normal = new JPanel(new BorderLayout());
 normal.add(haut, BorderLayout.NORTH);
@@ -142,7 +127,7 @@ normal.add(tableau, BorderLayout.SOUTH);
         DayWatcher guetteur = new DayWatcher(jour -> {
             System.out.println("RAFRAICHISSEMENT pour " + jour);
              // Actualiser la date Hijri
-            dateHijri.setText(hijri.getDateHijriTexte(jour)); 
+    dateHijri.setText(hijri.getDateHijriTexte(jour)); 
             tableau.setPrieres(calc.calculate(jour));
             List<Prayer> troisJours = calc.calculateJours(jour.minusDays(1), 3);
             compteARebours.setPrieres(troisJours);
