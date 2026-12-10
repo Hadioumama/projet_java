@@ -57,8 +57,8 @@ public void setPrieres(List<Prayer> priere) {
     this.priere = priere;
 }
 private String formater(Duration d) {
-    return String.format("%d:%02d", d.toHours(), d.toMinutesPart());
-}
+long minutes = (d.getSeconds() + 59) / 60;
+return String.format("%d:%02d", minutes / 60, minutes % 60);}
 private String nomPriere(Prayer.Type typepriere){
    if (langue==null){
     return typepriere.name();//car enum posséde méthode name()
