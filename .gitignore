@@ -15,3 +15,4 @@ setting.properties
 *.tmp  # ignore les fich tempporaire créer pendant l'exécution
 .DS_Store #fich automatique créer par macos
 Thumbs.db #ignore les fich créer par windows pour stocker les miniatures des images et videosweather-cache.properties
+*.wav
