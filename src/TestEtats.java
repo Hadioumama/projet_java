@@ -3,6 +3,7 @@ import core.StateManager;
 import model.Prayer;
 import services.LanguageManager;
 import services.PrayerTimesCalculator;
+import services.SoundAlert;
 import ui.ClockPanel;
 import ui.IqamaPanel;
 import ui.NextPrayerPanel;
@@ -40,7 +41,7 @@ public class TestEtats {
         PrayerTimesPanel tableau = new PrayerTimesPanel();
         IqamaPanel iqama = new IqamaPanel();
         StateManager etats = new StateManager();
-
+        SoundAlert sons=new SoundAlert();
         compteARebours.setPreferredSize(new Dimension(0, 120));
         tableau.setPreferredSize(new Dimension(0, 120));
         compteARebours.setLanguageManager(langue);
@@ -80,8 +81,10 @@ public class TestEtats {
         etats.addStateListener((etat, priere) -> {
             if (etat == StateManager.State.IQAMA) {
                 iqama.setIqama(priere, etats.getFinIqama());
+                
             }
             cartes.show(conteneur, etat.name());
+            sons.onStateChanged(etat, priere, etats.getInstantCourant(), etats.getFinIqama());
         });
 
         // ordre d'inscription : l'état AVANT l'iqama

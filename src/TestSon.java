@@ -9,7 +9,7 @@ public class TestSon {
         lecteur.jouer();   // ne fait rien
 
         // 2. le vrai fichier
-        System.out.println("Chargé : " + lecteur.charger("src/resources/audio/test.wav"));
+        System.out.println("Chargé : " + lecteur.charger("src/resources/audio/adhan.wav"));
         lecteur.jouer();
         Thread.sleep(300);
         System.out.println("En cours : " + lecteur.estEnCours());
@@ -20,7 +20,7 @@ public class TestSon {
 
         // 3. rejouer depuis le début
         lecteur.jouer();
-        Thread.sleep(3000);
+        Thread.sleep(120000);
         System.out.println("Fin du test");
     }
 }
