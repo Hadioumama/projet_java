@@ -3,6 +3,7 @@ package ui;
 import core.AppController;
 import model.Prayer;
 import model.Settings;
+import services.AuthService;
 import services.LanguageManager;
 
 import javax.swing.JComponent;
@@ -20,6 +21,10 @@ import java.awt.event.MouseEvent;
 import java.util.List;
 
 public class MainFrame extends JFrame {
+
+    // Paramètres et langue : gardés pour pouvoir ouvrir la fenêtre des paramètres
+    private final Settings settings;
+    private final LanguageManager lang;
 
     // Écran noir
     private final BlackScreenPanel blackScreen = new BlackScreenPanel();
@@ -40,6 +45,9 @@ public class MainFrame extends JFrame {
             List<Prayer> prieres) {
 
         super(lang.get("app.title"));
+
+        this.settings = settings;
+        this.lang = lang;
 
         // Configuration de la fenêtre
         setUndecorated(true);
@@ -110,6 +118,13 @@ public class MainFrame extends JFrame {
                 JComponent.WHEN_IN_FOCUSED_WINDOW
         );
 
+        // Touche S : ouvrir la fenêtre des paramètres
+        getRootPane().registerKeyboardAction(
+                e -> ouvrirParametres(),
+                KeyStroke.getKeyStroke("S"),
+                JComponent.WHEN_IN_FOCUSED_WINDOW
+        );
+
         // Touche Echap : arrêter le timer et quitter
         getRootPane().registerKeyboardAction(
                 e -> {
@@ -119,5 +134,26 @@ public class MainFrame extends JFrame {
                 KeyStroke.getKeyStroke("ESCAPE"),
                 JComponent.WHEN_IN_FOCUSED_WINDOW
         );
+    }
+
+    // Seul point d'entrée vers les paramètres :
+    // la connexion (ou la création du compte au premier lancement) est vérifiée ici
+    private void ouvrirParametres() {
+        AuthService auth = new AuthService();
+
+        if (!auth.compteExiste()) {
+            // Premier lancement : aucun compte n'existe, la personne en crée un
+            CreateAccountDialog creation = new CreateAccountDialog(this, auth, lang);
+            if (!creation.demanderCreation()) {
+                return;   // création annulée : on n'ouvre rien
+            }
+        } else {
+            // Cas normal : un compte existe, la personne se connecte
+            LoginDialog login = new LoginDialog(this, auth, lang);
+            if (!login.demanderConnexion()) {
+                return;   // connexion échouée ou annulée : on n'ouvre rien
+            }
+        }
+        new SettingsFrame(this, settings, lang).setVisible(true);
     }
 }
