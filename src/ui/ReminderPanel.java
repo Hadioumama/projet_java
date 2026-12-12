@@ -50,6 +50,8 @@ public class ReminderPanel extends  JPanel implements ClockListener{
       @Override
     public void onSecondChanged(LocalDateTime date) {
         boolean maintenant = ReminderRules.rappelActif(prieres, date, minutesAvant, dureeSecondes);//vérifie si la date et l'heure actuelles correspondent à la période du rappel.
+        System.out.println(date + " actif=" + maintenant + " minutesAvant=" + minutesAvant
+        + " nbPrieres=" + prieres.size());
         //si rappel est active maintenant et n'est pas activer auparavant
         if (maintenant && !actif) {
             Prayer concernee = ReminderRules.prochainePriereAvecAdhan(prieres, date);//cherche prochaien priere concerner par le rappel;
