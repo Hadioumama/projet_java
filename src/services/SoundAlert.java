@@ -6,7 +6,7 @@ import model.Prayer;
 import java.time.Duration;
 import java.time.LocalDateTime;
 public class SoundAlert {
-    private static final long TOLERANCE_SECONDES = 5;
+    private static final long TOLERANCE_SECONDES = 5;//pour eviter de rater le déclenchement de adhan si le progr ne vérifie pas l'heure exactement à la seconde prévue.
     private final SoundPlayer lecteurAdhan = new SoundPlayer();
     private final SoundPlayer lecteurIqama = new SoundPlayer();
     public SoundAlert() {//constructeur qui charge les deux fichier audio
@@ -29,6 +29,12 @@ public class SoundAlert {
         long ecart = Duration.between(evenement, instant).getSeconds();
         return ecart >= 0 && ecart <= TOLERANCE_SECONDES;
     }
+    public static boolean rappelDoitJouer(LocalDateTime debutRappel, LocalDateTime instant) {
+    if (debutRappel == null) {
+        return false;
+    }
+    return dansLaTolerance(debutRappel, instant);//methode 
+}
   public void onStateChanged(StateManager.State etat, Prayer priere, LocalDateTime instant,  LocalDateTime finIqama) {
       // Vérifier si l'Adhan doit être joué
     if (SoundAlert.adhanDoitJouer(etat, priere, instant)) {

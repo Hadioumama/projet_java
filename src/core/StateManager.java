@@ -128,4 +128,7 @@ private boolean memePriere(Prayer a, Prayer b) {
     }
     return a.getType() == b.getType() && a.getTime().equals(b.getTime());
 }
+public interface ReminderListener {
+    void onReminderStarted(Prayer priere);
+}
 }
