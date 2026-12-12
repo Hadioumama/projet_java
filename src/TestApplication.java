@@ -29,8 +29,8 @@ public class TestApplication {
 
     // 0 en fonctionnement normal. Pour le test B (voir plus bas), mettre 700.
     private static final int SUPPLEMENT_IQAMA=0;
-    private static final boolean MODE_TEST_SON = false;     // true pour tester
-    private static final Prayer.Type PRIERE_TEST = Prayer.Type.DOHR;   // la PROCHAINE prière du jour
+    private static final boolean MODE_TEST_SON = false ;     // true pour tester
+    private static final Prayer.Type PRIERE_TEST = Prayer.Type.ISHA;   // la PROCHAINE prière du jour
     public static void main(String[] args) {
         AppController controller = new AppController();
         LanguageManager langue = new LanguageManager("fr");
