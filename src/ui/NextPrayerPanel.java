@@ -10,7 +10,6 @@ import services.PrayerTimesCalculator;
 import services.LanguageManager;
 import java.util.ArrayList;
 import java.time.Duration;
-import java.awt.Color;
 import java.util.List;
 import javax.swing.JPanel;
 public class  NextPrayerPanel extends JPanel implements ClockListener{
@@ -21,9 +20,9 @@ public class  NextPrayerPanel extends JPanel implements ClockListener{
    private String texteReste = "--:--"; //texte de priere prochaine qui s'affiche dans le cercle 
    private String texteEtiquete=" " ;
    private static final int TAILLE_REFERENCE = 100;
-private static final double MARGE = 0.9;
-private static final String MODELE_TEMPS = "88:88";
-private static final String MODELE_ETIQUETTE = "Reste avant Lever du soleil";
+   private static final double MARGE = 0.9;
+   private static final String MODELE_TEMPS = "88:88";
+   private static final String MODELE_ETIQUETTE = "Reste avant Lever du soleil";
    private LanguageManager langue;
    //le constructeur
    public NextPrayerPanel() {
@@ -58,8 +57,8 @@ public void setPrieres(List<Prayer> priere) {
     this.priere = priere;
 }
 private String formater(Duration d) {
-    return String.format("%d:%02d", d.toHours(), d.toMinutesPart());
-}
+long minutes = (d.getSeconds() + 59) / 60;
+return String.format("%d:%02d", minutes / 60, minutes % 60);}
 private String nomPriere(Prayer.Type typepriere){
    if (langue==null){
     return typepriere.name();//car enum posséde méthode name()

@@ -20,6 +20,9 @@ public class Settings {
     private double ishaAngle;    // idem pour l'Isha
     private String language;
     private String backgroundPath;   // chemin de l'image de fond ("" = fond noir)
+    private int reminderMinutes;     // le rappel démarre X minutes avant chaque prière
+    private int reminderSeconds;     // durée d'affichage du rappel, en secondes
+    private double asrFactor;        // calcul de l'Asr : 1.0 (standard) ou 2.0 (hanafite)
     private int[] adjustments;   // ajustement en minutes, une case par prière
     private int[] iqama;         // délai d'iqama en minutes, une case par prière
 
@@ -34,6 +37,9 @@ public class Settings {
         this.ishaAngle = 17.0;
         this.language = "fr";
         this.backgroundPath = "";
+        this.reminderMinutes = 15;
+        this.reminderSeconds = 12;
+        this.asrFactor = 1.0;
         this.adjustments = new int[NB_PRIERES];   // six 0
         this.iqama = new int[NB_PRIERES];
         iqama[FAJR] = 25;
@@ -53,6 +59,9 @@ public class Settings {
     public double getIshaAngle() { return ishaAngle; }
     public String getLanguage() { return language; }
     public String getBackgroundPath() { return backgroundPath; }
+    public int getReminderMinutes() { return reminderMinutes; }
+    public int getReminderSeconds() { return reminderSeconds; }
+    public double getAsrFactor() { return asrFactor; }
     public int getAdjustment(int prayer) { return adjustments[prayer]; }
     public int getIqama(int prayer) { return iqama[prayer]; }
 
@@ -67,6 +76,21 @@ public class Settings {
     public void setLanguage(String language) { this.language = language; }
     public void setBackgroundPath(String backgroundPath) {
         this.backgroundPath = (backgroundPath == null) ? "" : backgroundPath;
+    }
+
+    // Math.max(0, x) : on refuse les valeurs négatives
+    public void setReminderMinutes(int reminderMinutes) {
+        this.reminderMinutes = Math.max(0, reminderMinutes);
+    }
+
+    // Au moins 1 seconde, sinon le rappel ne serait jamais visible
+    public void setReminderSeconds(int reminderSeconds) {
+        this.reminderSeconds = Math.max(1, reminderSeconds);
+    }
+
+    // Seules deux valeurs existent : 1.0 ou 2.0
+    public void setAsrFactor(double asrFactor) {
+        this.asrFactor = (asrFactor >= 1.5) ? 2.0 : 1.0;
     }
     public void setAdjustment(int prayer, int minutes) { adjustments[prayer] = minutes; }
     public void setIqama(int prayer, int minutes) { iqama[prayer] = minutes; }

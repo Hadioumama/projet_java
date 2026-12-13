@@ -17,7 +17,7 @@ public class PrayerTimesCalculator{
     private final double angl_fajr;     
     private final double angl_isha;
     private static final double ANGLE_HORIZON=0.8833;//angle pour lever de soleil et marghib
-    private static final double FACTEUR_ASR=1.0;
+    private double facteurAsr = 1.0;   // 1 = standard, 2 = hanafite 
     private final Map<Prayer.Type,Integer> ajustement  =new EnumMap<>(Prayer.Type.class);//liste des minutes de décalage des priere
 
     public PrayerTimesCalculator(double latitude ,double longitude,ZoneId fuseau_horaire ,double angl_fajr,double angl_isha){
@@ -46,6 +46,9 @@ priere.add(new Prayer(Prayer.Type.MGRB, enDateHeure(date, maghrib, Prayer.Type.M
 priere.add(new Prayer(Prayer.Type.ISHA, enDateHeure(date, isha,    Prayer.Type.ISHA)));
     return priere;
     
+}
+public void setFacteurAsr(double facteurAsr) {
+    this.facteurAsr = facteurAsr;
 }
 //transformation de date en jour depuis la date réference 2000
 private double joursDepuis2000(LocalDate date){
@@ -137,13 +140,14 @@ private double calculerDhuhr(double D, LocalDate date){
 private double calculerAsr(double D,LocalDate date){
     double A=declinaison(D);
     double C=calculerDhuhr(D, date);
-    double ombre= FACTEUR_ASR + Math.tan(Math.toRadians(Math.abs(latitude - A)));
+    double ombre= facteurAsr + Math.tan(Math.toRadians(Math.abs(latitude - A)));
     double angleSoleil=arcTan2Deg(1,ombre);
     double dureeAsr = angleHoraire(-angleSoleil , D);
       double Asr = C + dureeAsr;
     return Asr;
 }
-// Math.acos renvoie des radians, il faut convertir en degrés pour les utiliser par la suite dans la formule
+// Math.acos renvoie des radians, il faut convertir en degrés po
+// ur les utiliser par la suite dans la formule
 private double arcCosDeg(double x) {
     return Math.toDegrees(Math.acos(x));
 }
@@ -176,4 +180,14 @@ public static  Prayer prochainePriere(List<Prayer> priere,LocalDateTime instantp
     return null;//retourne null car il s'occupe de la liste de ce jour et ne pas de jour suivant pour qu'il retourne fajr
 }  
 
+
+//L'action : recalculer et distribuer les listes des prieres
+//une méthode qui concat&ne plusieurs jours
+public List<Prayer> calculateJours(LocalDate premierJour, int nombreJours) {
+    List<Prayer> resultat = new ArrayList<>();
+    for (int i = 0; i < nombreJours; i++) {
+        resultat.addAll(calculate(premierJour.plusDays(i)));
+    }
+    return resultat;
+}
 }

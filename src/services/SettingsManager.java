@@ -43,6 +43,9 @@ public class SettingsManager {
         s.setLongitude(lireDouble(p, "longitude", s.getLongitude()));
         s.setFajrAngle(lireDouble(p, "fajrAngle", s.getFajrAngle()));
         s.setIshaAngle(lireDouble(p, "ishaAngle", s.getIshaAngle()));
+        s.setAsrFactor(lireDouble(p, "asrFactor", s.getAsrFactor()));
+        s.setReminderMinutes(lireInt(p, "reminderMinutes", s.getReminderMinutes()));
+        s.setReminderSeconds(lireInt(p, "reminderSeconds", s.getReminderSeconds()));
 
         for (int i = 0; i < Settings.NB_PRIERES; i++) {
             s.setAdjustment(i, lireInt(p, "adjustment." + i, s.getAdjustment(i)));
@@ -63,6 +66,9 @@ public class SettingsManager {
         p.setProperty("longitude", String.valueOf(s.getLongitude()));
         p.setProperty("fajrAngle", String.valueOf(s.getFajrAngle()));
         p.setProperty("ishaAngle", String.valueOf(s.getIshaAngle()));
+        p.setProperty("asrFactor", String.valueOf(s.getAsrFactor()));
+        p.setProperty("reminderMinutes", String.valueOf(s.getReminderMinutes()));
+        p.setProperty("reminderSeconds", String.valueOf(s.getReminderSeconds()));
 
         for (int i = 0; i < Settings.NB_PRIERES; i++) {
             p.setProperty("adjustment." + i, String.valueOf(s.getAdjustment(i)));

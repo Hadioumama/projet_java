@@ -10,12 +10,16 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class StateManager implements ClockListener {
 public enum State {NORMAL, IQAMA, PRAYER};
 private EnumMap<Prayer.Type, Integer> delaisIqama= new EnumMap<>(Prayer.Type.class);//délais iqama associe a chaque priere
-private static final int DUREE_PRIERE = 10;//duré de la priere 10 min par défaut
+private int dureePriere = 10;//duré de la priere 10 min par défaut
 private State etatActuel = State.NORMAL;//mémorise l'état actuel de l'application
 private List<StateListener> listeners = new CopyOnWriteArrayList<>(); //les  objets qui vont etre informé lorsque état  change  
 private List<Prayer> prieres = new ArrayList<>();
 private Prayer priereConcernee=null;
+private LocalDateTime instantCourant;
 
+public LocalDateTime getInstantCourant() {//détecter le moment de changement d'état
+    return instantCourant;
+}
 
 
 public interface StateListener {
@@ -57,6 +61,9 @@ private Prayer dernierePriereAvecAdhan(LocalDateTime instant){
    }
     return derniere;
 }
+public void setDureePriere(int minutes) {
+    this.dureePriere = minutes;
+}
 //determine automatiquement l'état de l'application en fonction de l'heure actuelle et des horaires de priere
 private State calculerEtat(LocalDateTime instant){
 //cherche dernier priere qui posséde adhan
@@ -68,7 +75,7 @@ if (derniere==null){
 }
 //calculer la fin de l'iqama=d'attent configuré + heure de adhan
   LocalDateTime iqamaFin = finIqama(derniere);
-LocalDateTime priereFin= iqamaFin.plusMinutes(DUREE_PRIERE);
+LocalDateTime priereFin= iqamaFin.plusMinutes(dureePriere );
     //determiner si on est a l'iqama ou Prayer
   if (instant.isBefore(iqamaFin)) {
         priereConcernee = derniere;
@@ -91,13 +98,13 @@ private  void notifier(){
 @Override
 
 public void onSecondChanged(LocalDateTime date) {
+    instantCourant = date;
     // Mémoriser l'ancienne prière
     Prayer anciennePriere = priereConcernee;
     // Calculer le nouvel état
     State nouvelEtat = calculerEtat(date);
     //Vérifier si l'état ou la prière a changé
-    if (nouvelEtat != etatActuel || priereConcernee != anciennePriere) {
-        // Mettre à jour l'état actuel
+if (nouvelEtat != etatActuel || !memePriere(priereConcernee, anciennePriere)) {        // Mettre à jour l'état actuel
         etatActuel = nouvelEtat;
         // Prévenir les écouteurs
         notifier();
@@ -113,5 +120,15 @@ public void onSecondChanged(LocalDateTime date) {
     int delai = delaisIqama.getOrDefault(prayer.getType(), 0);
 
     return prayer.getTime().plusMinutes(delai);
+}
+//deux prières de même type et même heure sont considérées comme identiques, donc aucun faux signal pour ne pas avoir déclencher l'adhan deux fois, ni changer d'écran deux fois,
+private boolean memePriere(Prayer a, Prayer b) {
+    if (a == null || b == null) {
+        return a == b;
+    }
+    return a.getType() == b.getType() && a.getTime().equals(b.getTime());
+}
+public interface ReminderListener {
+    void onReminderStarted(Prayer priere);
 }
 }
