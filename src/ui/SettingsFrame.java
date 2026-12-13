@@ -59,6 +59,9 @@ public class SettingsFrame extends JDialog {
     // Onglet "Calcul"
     private final JSpinner fajrAngleSpinner;
     private final JSpinner ishaAngleSpinner;
+    private final JComboBox<String> asrFactorBox;        // "1" (standard) ou "2" (hanafite)
+    private final JSpinner reminderMinutesSpinner;       // rappel X minutes avant la prière
+    private final JSpinner reminderSecondsSpinner;       // durée du rappel
 
     // Onglet "Prières" : une case par prière
     private final JSpinner[] adjustmentSpinners = new JSpinner[Settings.NB_PRIERES];
@@ -89,6 +92,13 @@ public class SettingsFrame extends JDialog {
 
         fajrAngleSpinner = creerSpinnerDecimal(settings.getFajrAngle(), 0, 30, 0.5);
         ishaAngleSpinner = creerSpinnerDecimal(settings.getIshaAngle(), 0, 30, 0.5);
+
+        asrFactorBox = new JComboBox<>(new String[] {"1", "2"});
+        asrFactorBox.setSelectedItem(settings.getAsrFactor() >= 1.5 ? "2" : "1");
+        reminderMinutesSpinner = new JSpinner(
+                new SpinnerNumberModel(settings.getReminderMinutes(), 0, 120, 1));
+        reminderSecondsSpinner = new JSpinner(
+                new SpinnerNumberModel(settings.getReminderSeconds(), 1, 60, 1));
 
         for (int i = 0; i < Settings.NB_PRIERES; i++) {
             adjustmentSpinners[i] = new JSpinner(
@@ -160,6 +170,9 @@ public class SettingsFrame extends JDialog {
         JPanel grille = creerGrille(2);
         ajouterLigne(grille, "settings.fajrAngle", fajrAngleSpinner);
         ajouterLigne(grille, "settings.ishaAngle", ishaAngleSpinner);
+        ajouterLigne(grille, "settings.asrFactor", asrFactorBox);
+        ajouterLigne(grille, "settings.reminderMinutes", reminderMinutesSpinner);
+        ajouterLigne(grille, "settings.reminderSeconds", reminderSecondsSpinner);
         return envelopper(grille);
     }
 
@@ -382,6 +395,9 @@ public class SettingsFrame extends JDialog {
         cible.setTimeZone(fuseau);
         cible.setFajrAngle(lireDecimal(fajrAngleSpinner));
         cible.setIshaAngle(lireDecimal(ishaAngleSpinner));
+        cible.setAsrFactor("2".equals(asrFactorBox.getSelectedItem()) ? 2.0 : 1.0);
+        cible.setReminderMinutes(lireEntier(reminderMinutesSpinner));
+        cible.setReminderSeconds(lireEntier(reminderSecondsSpinner));
         cible.setLanguage((String) languageBox.getSelectedItem());
         cible.setBackgroundPath(backgroundField.getText().trim());
 
@@ -401,6 +417,9 @@ public class SettingsFrame extends JDialog {
         timeZoneField.setText(s.getTimeZone());
         fajrAngleSpinner.setValue(s.getFajrAngle());
         ishaAngleSpinner.setValue(s.getIshaAngle());
+        asrFactorBox.setSelectedItem(s.getAsrFactor() >= 1.5 ? "2" : "1");
+        reminderMinutesSpinner.setValue(s.getReminderMinutes());
+        reminderSecondsSpinner.setValue(s.getReminderSeconds());
         languageBox.setSelectedItem(s.getLanguage());
         backgroundField.setText(s.getBackgroundPath());
 
