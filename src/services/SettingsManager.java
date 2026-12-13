@@ -37,6 +37,7 @@ public class SettingsManager {
         s.setMosqueName(p.getProperty("mosqueName", s.getMosqueName()));
         s.setCity(p.getProperty("city", s.getCity()));
         s.setLanguage(p.getProperty("language", s.getLanguage()));
+        s.setBackgroundPath(p.getProperty("backgroundPath", s.getBackgroundPath()));
         s.setTimeZone(p.getProperty("timeZone", s.getTimeZone()));
         s.setLatitude(lireDouble(p, "latitude", s.getLatitude()));
         s.setLongitude(lireDouble(p, "longitude", s.getLongitude()));
@@ -56,6 +57,7 @@ public class SettingsManager {
         p.setProperty("mosqueName", s.getMosqueName());
         p.setProperty("city", s.getCity());
         p.setProperty("language", s.getLanguage());
+        p.setProperty("backgroundPath", s.getBackgroundPath());
         p.setProperty("timeZone", s.getTimeZone());
         p.setProperty("latitude", String.valueOf(s.getLatitude()));
         p.setProperty("longitude", String.valueOf(s.getLongitude()));

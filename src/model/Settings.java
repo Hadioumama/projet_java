@@ -19,6 +19,7 @@ public class Settings {
     private double fajrAngle;    // angle du soleil sous l'horizon pour le Fajr
     private double ishaAngle;    // idem pour l'Isha
     private String language;
+    private String backgroundPath;   // chemin de l'image de fond ("" = fond noir)
     private int[] adjustments;   // ajustement en minutes, une case par prière
     private int[] iqama;         // délai d'iqama en minutes, une case par prière
 
@@ -32,6 +33,7 @@ public class Settings {
         this.fajrAngle = 19.0;
         this.ishaAngle = 17.0;
         this.language = "fr";
+        this.backgroundPath = "";
         this.adjustments = new int[NB_PRIERES];   // six 0
         this.iqama = new int[NB_PRIERES];
         iqama[FAJR] = 25;
@@ -50,6 +52,7 @@ public class Settings {
     public double getFajrAngle() { return fajrAngle; }
     public double getIshaAngle() { return ishaAngle; }
     public String getLanguage() { return language; }
+    public String getBackgroundPath() { return backgroundPath; }
     public int getAdjustment(int prayer) { return adjustments[prayer]; }
     public int getIqama(int prayer) { return iqama[prayer]; }
 
@@ -62,6 +65,9 @@ public class Settings {
     public void setFajrAngle(double fajrAngle) { this.fajrAngle = fajrAngle; }
     public void setIshaAngle(double ishaAngle) { this.ishaAngle = ishaAngle; }
     public void setLanguage(String language) { this.language = language; }
+    public void setBackgroundPath(String backgroundPath) {
+        this.backgroundPath = (backgroundPath == null) ? "" : backgroundPath;
+    }
     public void setAdjustment(int prayer, int minutes) { adjustments[prayer] = minutes; }
     public void setIqama(int prayer, int minutes) { iqama[prayer] = minutes; }
 }
