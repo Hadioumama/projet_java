@@ -17,7 +17,7 @@ public class PrayerTimesCalculator{
     private final double angl_fajr;     
     private final double angl_isha;
     private static final double ANGLE_HORIZON=0.8833;//angle pour lever de soleil et marghib
-    private static final double FACTEUR_ASR=1.0;
+    private int facteurAsr = 1; 
     private final Map<Prayer.Type,Integer> ajustement  =new EnumMap<>(Prayer.Type.class);//liste des minutes de décalage des priere
 
     public PrayerTimesCalculator(double latitude ,double longitude,ZoneId fuseau_horaire ,double angl_fajr,double angl_isha){
@@ -46,6 +46,9 @@ priere.add(new Prayer(Prayer.Type.MGRB, enDateHeure(date, maghrib, Prayer.Type.M
 priere.add(new Prayer(Prayer.Type.ISHA, enDateHeure(date, isha,    Prayer.Type.ISHA)));
     return priere;
     
+}
+public void setFacteurAsr(int facteur) {
+    this.facteurAsr = facteur;
 }
 //transformation de date en jour depuis la date réference 2000
 private double joursDepuis2000(LocalDate date){
@@ -137,7 +140,7 @@ private double calculerDhuhr(double D, LocalDate date){
 private double calculerAsr(double D,LocalDate date){
     double A=declinaison(D);
     double C=calculerDhuhr(D, date);
-    double ombre= FACTEUR_ASR + Math.tan(Math.toRadians(Math.abs(latitude - A)));
+    double ombre= facteurAsr + Math.tan(Math.toRadians(Math.abs(latitude - A)));
     double angleSoleil=arcTan2Deg(1,ombre);
     double dureeAsr = angleHoraire(-angleSoleil , D);
       double Asr = C + dureeAsr;
