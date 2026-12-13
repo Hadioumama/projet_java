@@ -1,42 +1,53 @@
-
 package ui;
 
 import core.AppController;
-import model.Settings;
 import model.Prayer;
+import model.Settings;
+import services.AnnouncementManager;
+import services.AuthService;
 import services.LanguageManager;
-
-
 
 import javax.swing.JComponent;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
-import javax.swing.SwingConstants;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.ComponentOrientation;
 import java.awt.Dimension;
-import java.awt.Font;
+import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-
 import java.util.List;
 
 public class MainFrame extends JFrame {
 
-    private final AppController controller;
+    // Paramètres et langue : gardés pour pouvoir ouvrir la fenêtre des paramètres
     private final Settings settings;
     private final LanguageManager lang;
-    //ecran noir 
+
+    // Écran noir
     private final BlackScreenPanel blackScreen = new BlackScreenPanel();
+
     // Panneau de l'horloge
     private final ClockPanel clockPanel = new ClockPanel();
 
+    // Panneau du compte à rebours (prochaine prière)
+    private final NextPrayerPanel nextPanel = new NextPrayerPanel();
+
     // Panneau des six prières
     private final PrayerTimesPanel prayerPanel = new PrayerTimesPanel();
+
+    // Fond de la fenêtre (image ou noir)
+    private BackgroundPanel fond;
+
+    // Diaporama (textes et images) et texte défilant
+    private final SlidesPanel slidesPanel = new SlidesPanel();
+    private TickerPanel tickerPanel;
+
+    // Lecture des annonces et des diapositives dans les fichiers
+    private final AnnouncementManager annonces = new AnnouncementManager();
 
     public MainFrame(
             AppController controller,
@@ -46,7 +57,6 @@ public class MainFrame extends JFrame {
 
         super(lang.get("app.title"));
 
-        this.controller = controller;
         this.settings = settings;
         this.lang = lang;
 
@@ -55,64 +65,92 @@ public class MainFrame extends JFrame {
         setExtendedState(JFrame.MAXIMIZED_BOTH);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        getContentPane().setBackground(Color.BLACK);
-        setLayout(new BorderLayout());
+        // Le fond de la fenêtre : tous les panneaux sont posés dessus
+        fond = new BackgroundPanel(settings.getBackgroundPath());
+        fond.setLayout(new BorderLayout());
+        setContentPane(fond);
 
-        // 1. Zone de l'horloge
-        clockPanel.setPreferredSize(new Dimension(0, 200));
-        add(clockPanel, BorderLayout.NORTH);
+        // 1. Zone du haut : horloge + compte à rebours côte à côte
+        JPanel haut = new JPanel(new GridLayout(1, 2));
+        haut.setBackground(Color.BLACK);
+        haut.add(clockPanel);
+        haut.add(nextPanel);
+        haut.setPreferredSize(new Dimension(0, 200));
+        add(haut, BorderLayout.NORTH);
 
-        // 2. Zone des six prières
+        // 2. Zone du centre : les six prières en haut, le diaporama en dessous
         prayerPanel.setPreferredSize(new Dimension(0, 250));
         prayerPanel.setPrieres(prieres);
-        add(prayerPanel, BorderLayout.CENTER);
+        JPanel centre = new JPanel(new BorderLayout());
+        centre.setBackground(Color.BLACK);
+        centre.add(prayerPanel, BorderLayout.NORTH);
+        centre.add(slidesPanel, BorderLayout.CENTER);
+        add(centre, BorderLayout.CENTER);
 
-        // 3. Zone météo provisoire
+        // Panneaux transparents : on voit l'image de fond à travers
+        haut.setOpaque(false);
+        centre.setOpaque(false);
+        clockPanel.setOpaque(false);
+        nextPanel.setOpaque(false);
+        prayerPanel.setOpaque(false);
+        slidesPanel.setOpaque(false);
+
+        // 3. Zone météo
         WeatherPanel weatherPanel = new WeatherPanel(settings, lang);
         weatherPanel.setPreferredSize(new Dimension(340, 0));
-        add(weatherPanel, BorderLayout.EAST);
+        add(weatherPanel, BorderLayout.LINE_END);   // LINE_END s'inverse en arabe
 
-        // 4. Zone du texte défilant provisoire
-
-        TickerPanel tickerPanel = new TickerPanel(lang);
+        // 4. Zone du texte défilant
+        tickerPanel = new TickerPanel(lang);
         tickerPanel.setPreferredSize(new Dimension(0, 70));
-        tickerPanel.setAnnonces(List.of(
-        "Bienvenue à la mosquée",
-        "Veuillez éteindre vos téléphones"));   // exemples provisoires
         add(tickerPanel, BorderLayout.SOUTH);
-        // Gestion des langues de droite à gauche
+
+        // Annonces et diapositives lues dans les fichiers
+        rechargerContenu();
+
+        // Les panneaux qui calculent le temps restant ont besoin des prières du jour
+        // (à adapter selon le fichier NextPrayerPanel de ton amie)
+        nextPanel.setPrieres(prieres);
+
+        // Langues qui s'écrivent de droite à gauche
         if (lang.isRightToLeft()) {
-            applyComponentOrientation(
-                    ComponentOrientation.RIGHT_TO_LEFT
-            );
+            applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
         }
 
-        // Inscription de l'horloge auprès du contrôleur
+        // Inscription des panneaux auprès du contrôleur : ils reçoivent l'heure chaque seconde
         controller.addListener(clockPanel);
+        controller.addListener(nextPanel);
         controller.addListener(weatherPanel);
+        controller.addListener(slidesPanel);
 
-
-        
         // Écran noir : posé sur la "vitre" de la fenêtre, caché au départ
         setGlassPane(blackScreen);
         blackScreen.setVisible(false);
 
         // Double-clic sur la météo : afficher l'écran noir
         weatherPanel.addMouseListener(new MouseAdapter() {
-           @Override
-           public void mouseClicked(MouseEvent e) {
-              if (e.getClickCount() == 2) {
-                blackScreen.setVisible(true);
-              }
-            }   
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2) {
+                    blackScreen.setVisible(true);
+                }
+            }
         });
 
-// Touche B : afficher ou retirer l'écran noir
-getRootPane().registerKeyboardAction(
-        e -> blackScreen.setVisible(!blackScreen.isVisible()),
-        KeyStroke.getKeyStroke("B"),
-        JComponent.WHEN_IN_FOCUSED_WINDOW
-);
+        // Touche B : afficher ou retirer l'écran noir
+        getRootPane().registerKeyboardAction(
+                e -> blackScreen.setVisible(!blackScreen.isVisible()),
+                KeyStroke.getKeyStroke("B"),
+                JComponent.WHEN_IN_FOCUSED_WINDOW
+        );
+
+        // Touche S : ouvrir la fenêtre des paramètres
+        getRootPane().registerKeyboardAction(
+                e -> ouvrirParametres(),
+                KeyStroke.getKeyStroke("S"),
+                JComponent.WHEN_IN_FOCUSED_WINDOW
+        );
+
         // Touche Echap : arrêter le timer et quitter
         getRootPane().registerKeyboardAction(
                 e -> {
@@ -124,26 +162,34 @@ getRootPane().registerKeyboardAction(
         );
     }
 
-    // Création des zones provisoires
-    private JPanel creerZoneProvisoire(String texte) {
+    // Seul point d'entrée vers les paramètres :
+    // la connexion (ou la création du compte au premier lancement) est vérifiée ici
+    private void ouvrirParametres() {
+        AuthService auth = new AuthService();
 
-        JPanel zone = new JPanel(new BorderLayout());
+        if (!auth.compteExiste()) {
+            // Premier lancement : aucun compte n'existe, la personne en crée un
+            CreateAccountDialog creation = new CreateAccountDialog(this, auth, lang);
+            if (!creation.demanderCreation()) {
+                return;   // création annulée : on n'ouvre rien
+            }
+        } else {
+            // Cas normal : un compte existe, la personne se connecte
+            LoginDialog login = new LoginDialog(this, auth, lang);
+            if (!login.demanderConnexion()) {
+                return;   // connexion échouée ou annulée : on n'ouvre rien
+            }
+        }
+        new SettingsFrame(this, settings, lang).setVisible(true);
 
-        zone.setBackground(new Color(30, 30, 30));
-        zone.setPreferredSize(new Dimension(300, 150));
+        // Les annonces, le diaporama et le fond ont peut-être changé : on les met à jour tout de suite
+        rechargerContenu();
+        fond.setImage(settings.getBackgroundPath());
+    }
 
-        JLabel label = new JLabel(
-                texte,
-                SwingConstants.CENTER
-        );
-
-        label.setForeground(Color.GRAY);
-        label.setFont(
-                new Font("SansSerif", Font.PLAIN, 24)
-        );
-
-        zone.add(label, BorderLayout.CENTER);
-
-        return zone;
+    // Relit les fichiers d'annonces et de diapositives et met à jour les deux panneaux
+    private void rechargerContenu() {
+        tickerPanel.setAnnonces(annonces.loadAnnouncements());
+        slidesPanel.setSlides(annonces.loadSlides());
     }
 }

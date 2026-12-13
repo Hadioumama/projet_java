@@ -34,10 +34,15 @@ public class SettingsManager {
             return s;
         }
 
+        s.setMosqueName(p.getProperty("mosqueName", s.getMosqueName()));
         s.setCity(p.getProperty("city", s.getCity()));
         s.setLanguage(p.getProperty("language", s.getLanguage()));
+        s.setBackgroundPath(p.getProperty("backgroundPath", s.getBackgroundPath()));
+        s.setTimeZone(p.getProperty("timeZone", s.getTimeZone()));
         s.setLatitude(lireDouble(p, "latitude", s.getLatitude()));
         s.setLongitude(lireDouble(p, "longitude", s.getLongitude()));
+        s.setFajrAngle(lireDouble(p, "fajrAngle", s.getFajrAngle()));
+        s.setIshaAngle(lireDouble(p, "ishaAngle", s.getIshaAngle()));
 
         for (int i = 0; i < Settings.NB_PRIERES; i++) {
             s.setAdjustment(i, lireInt(p, "adjustment." + i, s.getAdjustment(i)));
@@ -49,10 +54,15 @@ public class SettingsManager {
     // Écrire le fichier ; renvoie true si ça a réussi
     public boolean save(Settings s) {
         Properties p = new Properties();
+        p.setProperty("mosqueName", s.getMosqueName());
         p.setProperty("city", s.getCity());
         p.setProperty("language", s.getLanguage());
+        p.setProperty("backgroundPath", s.getBackgroundPath());
+        p.setProperty("timeZone", s.getTimeZone());
         p.setProperty("latitude", String.valueOf(s.getLatitude()));
         p.setProperty("longitude", String.valueOf(s.getLongitude()));
+        p.setProperty("fajrAngle", String.valueOf(s.getFajrAngle()));
+        p.setProperty("ishaAngle", String.valueOf(s.getIshaAngle()));
 
         for (int i = 0; i < Settings.NB_PRIERES; i++) {
             p.setProperty("adjustment." + i, String.valueOf(s.getAdjustment(i)));
@@ -71,16 +81,25 @@ public class SettingsManager {
 
     // Lire un entier ; si absent ou invalide : valeur par défaut
     private int lireInt(Properties p, String cle, int defaut) {
+        String valeur = p.getProperty(cle);
+        if (valeur == null) {
+            return defaut;
+        }
         try {
-            return Integer.parseInt(p.getProperty(cle));
+            return Integer.parseInt(valeur.trim());
         } catch (NumberFormatException e) {
             return defaut;
         }
     }
 
+    // Lire un nombre décimal ; si absent ou invalide : valeur par défaut
     private double lireDouble(Properties p, String cle, double defaut) {
+        String valeur = p.getProperty(cle);
+        if (valeur == null) {
+            return defaut;
+        }
         try {
-            return Double.parseDouble(p.getProperty(cle));
+            return Double.parseDouble(valeur.trim());
         } catch (NumberFormatException e) {
             return defaut;
         }
