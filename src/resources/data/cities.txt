@@ -1,0 +1,41 @@
+# Liste des villes : nom;latitude;longitude;fuseau horaire
+# Une ligne = une ville. Les lignes qui commencent par # sont ignorées.
+# Tu peux ajouter tes propres villes en respectant le même format (point-virgule entre les valeurs).
+
+# Maroc
+Fes;34.0331;-5.0003;Africa/Casablanca
+Rabat;34.0209;-6.8416;Africa/Casablanca
+Casablanca;33.5731;-7.5898;Africa/Casablanca
+Marrakech;31.6295;-7.9811;Africa/Casablanca
+Tanger;35.7595;-5.8340;Africa/Casablanca
+Agadir;30.4278;-9.5981;Africa/Casablanca
+Oujda;34.6867;-1.9114;Africa/Casablanca
+Meknes;33.8935;-5.5473;Africa/Casablanca
+Tetouan;35.5785;-5.3684;Africa/Casablanca
+Kenitra;34.2610;-6.5802;Africa/Casablanca
+Nador;35.1681;-2.9335;Africa/Casablanca
+Al Hoceima;35.2517;-3.9372;Africa/Casablanca
+Taza;34.2100;-4.0100;Africa/Casablanca
+Beni Mellal;32.3373;-6.3498;Africa/Casablanca
+El Jadida;33.2316;-8.5007;Africa/Casablanca
+Safi;32.2994;-9.2372;Africa/Casablanca
+Essaouira;31.5085;-9.7595;Africa/Casablanca
+Ouarzazate;30.9189;-6.8934;Africa/Casablanca
+Errachidia;31.9314;-4.4244;Africa/Casablanca
+Laayoune;27.1253;-13.1625;Africa/Casablanca
+Dakhla;23.6848;-15.9579;Africa/Casablanca
+
+# Maghreb et Égypte
+Alger;36.7538;3.0588;Africa/Algiers
+Tunis;36.8065;10.1815;Africa/Tunis
+Le Caire;30.0444;31.2357;Africa/Cairo
+
+# Arabie saoudite
+La Mecque;21.3891;39.8579;Asia/Riyadh
+Medine;24.5247;39.5692;Asia/Riyadh
+
+# Europe
+Paris;48.8566;2.3522;Europe/Paris
+Bruxelles;50.8503;4.3517;Europe/Brussels
+Madrid;40.4168;-3.7038;Europe/Madrid
+Londres;51.5074;-0.1278;Europe/London

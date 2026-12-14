@@ -1,5 +1,4 @@
 import core.AppController;
-import model.Prayer;
 import model.Settings;
 import services.LanguageManager;
 import services.PrayerTimesCalculator;
@@ -9,9 +8,7 @@ import ui.MainFrame;
 import javax.swing.SwingUtilities;
 import java.io.File;
 import java.time.DateTimeException;
-import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.List;
 
 public class Main {
 
@@ -31,7 +28,9 @@ public class Main {
         // 2. Charger la langue
         LanguageManager lang = new LanguageManager(settings.getLanguage());
 
-        // 3. Calculer les heures de prière du jour
+        // 3. Créer le calculateur des heures de prière.
+        // Il reçoit seulement la position et les angles : PrayerDisplay s'occupe ensuite
+        // des ajustements, du facteur de l'Asr et du calcul de chaque jour.
         PrayerTimesCalculator calculateur = new PrayerTimesCalculator(
                 settings.getLatitude(),
                 settings.getLongitude(),
@@ -39,17 +38,11 @@ public class Main {
                 settings.getFajrAngle(),
                 settings.getIshaAngle());
 
-        // Les 6 premières valeurs de Prayer.Type suivent le même ordre que Settings
-        for (int i = 0; i < Settings.NB_PRIERES; i++) {
-            calculateur.setAjustement(Prayer.Type.values()[i], settings.getAdjustment(i));
-        }
-        List<Prayer> prieres = calculateur.calculate(LocalDate.now());
-
         // 4. Créer le moteur de temps et la fenêtre, puis démarrer
         AppController controller = new AppController();
 
         SwingUtilities.invokeLater(() -> {
-            MainFrame fenetre = new MainFrame(controller, settings, lang, prieres);
+            MainFrame fenetre = new MainFrame(controller, settings, lang, calculateur);
             fenetre.setVisible(true);
             controller.start();
         });

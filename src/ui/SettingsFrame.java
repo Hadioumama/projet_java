@@ -1,8 +1,10 @@
 package ui;
 
+import model.City;
 import model.Settings;
 import model.Slide;
 import services.AnnouncementManager;
+import services.CityManager;
 import services.LanguageManager;
 import services.SettingsManager;
 
@@ -55,6 +57,7 @@ public class SettingsFrame extends JDialog {
     private final JSpinner latitudeSpinner;
     private final JSpinner longitudeSpinner;
     private final JTextField timeZoneField;
+    private final JComboBox<City> cityBox;   // liste des villes connues
 
     // Onglet "Calcul"
     private final JSpinner fajrAngleSpinner;
@@ -89,6 +92,17 @@ public class SettingsFrame extends JDialog {
         latitudeSpinner = creerSpinnerDecimal(settings.getLatitude(), -90, 90, 0.01);
         longitudeSpinner = creerSpinnerDecimal(settings.getLongitude(), -180, 180, 0.01);
         timeZoneField = new JTextField(settings.getTimeZone());
+
+        // Liste des villes (fichier cities.txt) : en choisir une remplit les champs ci-dessus
+        List<City> villes = new CityManager().load();
+        cityBox = new JComboBox<>(villes.toArray(new City[0]));
+        cityBox.setSelectedIndex(-1);   // au départ, rien n'est choisi
+        for (City ville : villes) {
+            if (ville.getName().equalsIgnoreCase(settings.getCity())) {
+                cityBox.setSelectedItem(ville);   // la ville actuelle est présélectionnée
+            }
+        }
+        cityBox.addActionListener(e -> appliquerVille());   // ajouté APRÈS la présélection
 
         fajrAngleSpinner = creerSpinnerDecimal(settings.getFajrAngle(), 0, 30, 0.5);
         ishaAngleSpinner = creerSpinnerDecimal(settings.getIshaAngle(), 0, 30, 0.5);
@@ -158,6 +172,7 @@ public class SettingsFrame extends JDialog {
 
     private JPanel creerOngletMosquee() {
         JPanel grille = creerGrille(2);
+        ajouterLigne(grille, "settings.chooseCity", cityBox);
         ajouterLigne(grille, "settings.mosqueName", mosqueField);
         ajouterLigne(grille, "settings.city", cityField);
         ajouterLigne(grille, "settings.latitude", latitudeSpinner);
@@ -197,6 +212,18 @@ public class SettingsFrame extends JDialog {
         JPanel grille = creerGrille(2);
         ajouterLigne(grille, "settings.language", languageBox);
         return envelopper(grille);
+    }
+
+    // Quand on choisit une ville dans la liste : on remplit son nom, sa position et son fuseau
+    private void appliquerVille() {
+        City ville = (City) cityBox.getSelectedItem();
+        if (ville == null) {
+            return;
+        }
+        cityField.setText(ville.getName());
+        latitudeSpinner.setValue(ville.getLatitude());
+        longitudeSpinner.setValue(ville.getLongitude());
+        timeZoneField.setText(ville.getTimeZone());
     }
 
     // Onglet "Apparence" : choisir ou retirer l'image de fond

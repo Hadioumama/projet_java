@@ -1,43 +1,39 @@
 package ui;
 
 import core.AppController;
-import model.Prayer;
 import model.Settings;
 import services.AnnouncementManager;
 import services.AuthService;
 import services.LanguageManager;
+import services.PrayerTimesCalculator;
+import services.SettingsManager;
 
 import javax.swing.JComponent;
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
+import java.awt.Component;
 import java.awt.ComponentOrientation;
+import java.awt.Container;
 import java.awt.Dimension;
-import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.util.List;
 
 public class MainFrame extends JFrame {
 
-    // Paramètres et langue : gardés pour pouvoir ouvrir la fenêtre des paramètres
+    // Le moteur de temps, les paramètres et la langue : gardés pour les méthodes de la classe
+    private final AppController controller;
     private final Settings settings;
     private final LanguageManager lang;
 
-    // Écran noir
+    // Écran noir (affiche seulement l'heure)
     private final BlackScreenPanel blackScreen = new BlackScreenPanel();
 
     // Panneau de l'horloge
     private final ClockPanel clockPanel = new ClockPanel();
-
-    // Panneau du compte à rebours (prochaine prière)
-    private final NextPrayerPanel nextPanel = new NextPrayerPanel();
-
-    // Panneau des six prières
-    private final PrayerTimesPanel prayerPanel = new PrayerTimesPanel();
 
     // Fond de la fenêtre (image ou noir)
     private BackgroundPanel fond;
@@ -53,10 +49,11 @@ public class MainFrame extends JFrame {
             AppController controller,
             Settings settings,
             LanguageManager lang,
-            List<Prayer> prieres) {
+            PrayerTimesCalculator calc) {
 
         super(lang.get("app.title"));
 
+        this.controller = controller;
         this.settings = settings;
         this.lang = lang;
 
@@ -70,30 +67,26 @@ public class MainFrame extends JFrame {
         fond.setLayout(new BorderLayout());
         setContentPane(fond);
 
-        // 1. Zone du haut : horloge + compte à rebours côte à côte
-        JPanel haut = new JPanel(new GridLayout(1, 2));
-        haut.setBackground(Color.BLACK);
-        haut.add(clockPanel);
-        haut.add(nextPanel);
-        haut.setPreferredSize(new Dimension(0, 200));
-        add(haut, BorderLayout.NORTH);
+        // 1. Zone du haut : l'horloge
+        clockPanel.setPreferredSize(new Dimension(0, 200));
+        add(clockPanel, BorderLayout.NORTH);
 
-        // 2. Zone du centre : les six prières en haut, le diaporama en dessous
-        prayerPanel.setPreferredSize(new Dimension(0, 250));
-        prayerPanel.setPrieres(prieres);
+        // 2. Zone du centre : PrayerDisplay en haut, le diaporama en dessous.
+        // PrayerDisplay contient le compte à rebours, le tableau des prières, la date hijri,
+        // le rappel et l'écran d'iqama. Il change d'écran tout seul et joue les sons.
+        PrayerDisplay prayerDisplay = new PrayerDisplay(controller, calc, lang, settings);
+        prayerDisplay.setPreferredSize(new Dimension(0, 380));
+
         JPanel centre = new JPanel(new BorderLayout());
-        centre.setBackground(Color.BLACK);
-        centre.add(prayerPanel, BorderLayout.NORTH);
+        centre.add(prayerDisplay, BorderLayout.NORTH);
         centre.add(slidesPanel, BorderLayout.CENTER);
         add(centre, BorderLayout.CENTER);
 
         // Panneaux transparents : on voit l'image de fond à travers
-        haut.setOpaque(false);
-        centre.setOpaque(false);
         clockPanel.setOpaque(false);
-        nextPanel.setOpaque(false);
-        prayerPanel.setOpaque(false);
+        centre.setOpaque(false);
         slidesPanel.setOpaque(false);
+        rendreTransparent(prayerDisplay);   // tout ce qui est DANS PrayerDisplay aussi
 
         // 3. Zone météo
         WeatherPanel weatherPanel = new WeatherPanel(settings, lang);
@@ -108,31 +101,39 @@ public class MainFrame extends JFrame {
         // Annonces et diapositives lues dans les fichiers
         rechargerContenu();
 
-        // Les panneaux qui calculent le temps restant ont besoin des prières du jour
-        // (à adapter selon le fichier NextPrayerPanel de ton amie)
-        nextPanel.setPrieres(prieres);
-
         // Langues qui s'écrivent de droite à gauche
         if (lang.isRightToLeft()) {
             applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
         }
 
-        // Inscription des panneaux auprès du contrôleur : ils reçoivent l'heure chaque seconde
+        // Inscription auprès du contrôleur : ces panneaux reçoivent l'heure chaque seconde.
+        // (PrayerDisplay s'inscrit lui-même, pour ses propres panneaux.)
         controller.addListener(clockPanel);
-        controller.addListener(nextPanel);
         controller.addListener(weatherPanel);
         controller.addListener(slidesPanel);
+        controller.addListener(blackScreen);   // l'écran noir affiche l'heure
 
         // Écran noir : posé sur la "vitre" de la fenêtre, caché au départ
         setGlassPane(blackScreen);
         blackScreen.setVisible(false);
 
-        // Double-clic sur la météo : afficher l'écran noir
-        weatherPanel.addMouseListener(new MouseAdapter() {
+        // Double-clic sur l'horloge : afficher l'écran noir
+        clockPanel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 2) {
                     blackScreen.setVisible(true);
+                }
+            }
+        });
+
+        // 7 clics rapides sur la météo : réinitialiser l'application.
+        // getClickCount() compte les clics qui se suivent très vite : au 7e, on y est.
+        weatherPanel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 7) {
+                    reinitialiser();
                 }
             }
         });
@@ -162,6 +163,20 @@ public class MainFrame extends JFrame {
         );
     }
 
+    // Rend un composant transparent, puis fait pareil pour tous ceux qu'il contient.
+    // (Une méthode qui s'appelle elle-même s'appelle "récursive" : elle descend dans les
+    // panneaux, puis dans les panneaux de ces panneaux, jusqu'au dernier.)
+    private void rendreTransparent(Component composant) {
+        if (composant instanceof JComponent) {
+            ((JComponent) composant).setOpaque(false);
+        }
+        if (composant instanceof Container) {
+            for (Component enfant : ((Container) composant).getComponents()) {
+                rendreTransparent(enfant);
+            }
+        }
+    }
+
     // Seul point d'entrée vers les paramètres :
     // la connexion (ou la création du compte au premier lancement) est vérifiée ici
     private void ouvrirParametres() {
@@ -185,6 +200,42 @@ public class MainFrame extends JFrame {
         // Les annonces, le diaporama et le fond ont peut-être changé : on les met à jour tout de suite
         rechargerContenu();
         fond.setImage(settings.getBackgroundPath());
+    }
+
+    // Remet l'application à zéro : paramètres par défaut, annonces et diapositives d'origine.
+    // Le compte administrateur est CONSERVÉ.
+    private void reinitialiser() {
+        // 1. Seul l'administrateur a le droit de tout effacer.
+        AuthService auth = new AuthService();
+        if (auth.compteExiste()) {
+            LoginDialog login = new LoginDialog(this, auth, lang);
+            if (!login.demanderConnexion()) {
+                return;
+            }
+        }
+
+        // 2. Demander confirmation
+        int choix = JOptionPane.showConfirmDialog(this,
+                lang.get("reset.confirm"),
+                lang.get("reset.title"),
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
+        if (choix != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        // 3. Effacer : on réécrit les paramètres par défaut, et on supprime les annonces
+        new SettingsManager().save(new Settings());
+        annonces.reset();
+
+        JOptionPane.showMessageDialog(this,
+                lang.get("reset.done"),
+                lang.get("reset.title"),
+                JOptionPane.INFORMATION_MESSAGE);
+
+        // 4. On ferme : au prochain lancement, tout repart des valeurs par défaut
+        controller.stop();
+        dispose();
     }
 
     // Relit les fichiers d'annonces et de diapositives et met à jour les deux panneaux

@@ -74,6 +74,16 @@ public class AnnouncementManager {
         return ecrireLignes(fichierSlides, lignes);
     }
 
+    // Efface les deux fichiers : au prochain chargement, on retrouve les exemples du premier lancement.
+    public void reset() {
+        try {
+            Files.deleteIfExists(Paths.get(fichierAnnonces));
+            Files.deleteIfExists(Paths.get(fichierSlides));
+        } catch (IOException e) {
+            System.err.println("Réinitialisation impossible : " + e.getMessage());
+        }
+    }
+
     // ---------- Méthodes privées de lecture et d'écriture ----------
 
     // Lire toutes les lignes d'un fichier, sans les lignes vides.

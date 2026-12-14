@@ -15,7 +15,7 @@ public class ClockPanel extends JPanel implements ClockListener{//ClockPansel re
     private String texteHeure = "--:--:--";
     private static final int TAILLE_REFERENCE = 100;
     private static final String TEXTE_MODELE = "88:88:88";
-    private static final double MARGE = 0.6;//la place disponible que le texte doit occupé 0.9=90% de la largeur ou heuteur de panneau et 10% reste de vide autour
+    private static final double MARGE = 0.6;//la place disponible que le texte doit occupé de la largeur ou heuteur de panneau et 10% reste de vide autour
     //contructeur qui régle le fond noir 
     public ClockPanel(){
         setBackground(Color.BLACK);
