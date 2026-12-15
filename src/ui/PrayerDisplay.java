@@ -32,6 +32,9 @@ public class PrayerDisplay extends JPanel {
     // CardLayout : affiche UN SEUL des écrans à la fois (NORMAL, IQAMA ou PRAYER)
     private final CardLayout cartes = new CardLayout();
 
+    // L'état de l'écran (NORMAL, IQAMA, PRAYER) : gardé en attribut pour que MainFrame puisse l'écouter
+    private final StateManager etats = new StateManager();
+
     public PrayerDisplay(AppController controller, PrayerTimesCalculator calc,
                          LanguageManager langue, Settings settings) {
         setLayout(cartes);
@@ -41,7 +44,6 @@ public class PrayerDisplay extends JPanel {
         PrayerTimesPanel tableau = new PrayerTimesPanel();
         IqamaPanel iqama = new IqamaPanel();
         ReminderPanel bandeau = new ReminderPanel();
-        StateManager etats = new StateManager();
         HijriDateService hijri = new HijriDateService();
 
         // Dimensions des composants graphiques (largeur, hauteur)
@@ -147,5 +149,10 @@ public class PrayerDisplay extends JPanel {
         controller.addListener(iqama);
         controller.addListener(bandeau);
         controller.addListener(compteARebours);
+    }
+
+    // Permet à MainFrame d'être prévenu quand l'état change (par exemple pour les azkar après la prière)
+    public void addStateListener(StateManager.StateListener listener) {
+        etats.addStateListener(listener);
     }
 }

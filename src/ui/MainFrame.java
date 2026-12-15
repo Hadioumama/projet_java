@@ -1,8 +1,11 @@
 package ui;
 
 import core.AppController;
+import core.AzkarSession;
 import model.Settings;
+import model.Slide;
 import services.AnnouncementManager;
+import services.AzkarManager;
 import services.AuthService;
 import services.LanguageManager;
 import services.PrayerTimesCalculator;
@@ -21,8 +24,12 @@ import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.List;
 
 public class MainFrame extends JFrame {
+
+    // Durée d'affichage des azkar après la fin de la prière
+    private static final int AZKAR_DUREE_MINUTES = 5;
 
     // Le moteur de temps, les paramètres et la langue : gardés pour les méthodes de la classe
     private final AppController controller;
@@ -41,6 +48,14 @@ public class MainFrame extends JFrame {
     // Diaporama (textes et images) et texte défilant
     private final SlidesPanel slidesPanel = new SlidesPanel();
     private TickerPanel tickerPanel;
+
+    // Météo : gardée dans un attribut pour pouvoir la recharger quand la ville change
+    private WeatherPanel weatherPanel;
+
+    // Gardés en attributs pour pouvoir masquer PrayerDisplay pendant les azkar
+    private PrayerDisplay prayerDisplay;
+    private JPanel centre;
+    private boolean azkarEnCours = false;
 
     // Lecture des annonces et des diapositives dans les fichiers
     private final AnnouncementManager annonces = new AnnouncementManager();
@@ -74,10 +89,10 @@ public class MainFrame extends JFrame {
         // 2. Zone du centre : PrayerDisplay en haut, le diaporama en dessous.
         // PrayerDisplay contient le compte à rebours, le tableau des prières, la date hijri,
         // le rappel et l'écran d'iqama. Il change d'écran tout seul et joue les sons.
-        PrayerDisplay prayerDisplay = new PrayerDisplay(controller, calc, lang, settings);
+        prayerDisplay = new PrayerDisplay(controller, calc, lang, settings);
         prayerDisplay.setPreferredSize(new Dimension(0, 380));
 
-        JPanel centre = new JPanel(new BorderLayout());
+        centre = new JPanel(new BorderLayout());
         centre.add(prayerDisplay, BorderLayout.NORTH);
         centre.add(slidesPanel, BorderLayout.CENTER);
         add(centre, BorderLayout.CENTER);
@@ -89,7 +104,7 @@ public class MainFrame extends JFrame {
         rendreTransparent(prayerDisplay);   // tout ce qui est DANS PrayerDisplay aussi
 
         // 3. Zone météo
-        WeatherPanel weatherPanel = new WeatherPanel(settings, lang);
+        weatherPanel = new WeatherPanel(settings, lang);
         weatherPanel.setPreferredSize(new Dimension(340, 0));
         add(weatherPanel, BorderLayout.LINE_END);   // LINE_END s'inverse en arabe
 
@@ -112,6 +127,13 @@ public class MainFrame extends JFrame {
         controller.addListener(weatherPanel);
         controller.addListener(slidesPanel);
         controller.addListener(blackScreen);   // l'écran noir affiche l'heure
+
+        // Azkar après la prière : AzkarSession écoute l'état de l'écran ET l'heure,
+        // et appelle demarrerAzkar / terminerAzkar au bon moment.
+        AzkarSession azkarSession = new AzkarSession(
+                AZKAR_DUREE_MINUTES, this::demarrerAzkar, this::terminerAzkar);
+        prayerDisplay.addStateListener(azkarSession);
+        controller.addListener(azkarSession);
 
         // Écran noir : posé sur la "vitre" de la fenêtre, caché au départ
         setGlassPane(blackScreen);
@@ -200,6 +222,7 @@ public class MainFrame extends JFrame {
         // Les annonces, le diaporama et le fond ont peut-être changé : on les met à jour tout de suite
         rechargerContenu();
         fond.setImage(settings.getBackgroundPath());
+        weatherPanel.rafraichir();   // la ville a peut-être changé : on recharge la météo
     }
 
     // Remet l'application à zéro : paramètres par défaut, annonces et diapositives d'origine.
@@ -241,6 +264,30 @@ public class MainFrame extends JFrame {
     // Relit les fichiers d'annonces et de diapositives et met à jour les deux panneaux
     private void rechargerContenu() {
         tickerPanel.setAnnonces(annonces.loadAnnouncements());
+        if (!azkarEnCours) {   // pendant les azkar, on ne remplace pas ce qui est affiché
+            slidesPanel.setSlides(annonces.loadSlides());
+        }
+    }
+
+    // Début des azkar : ils remplacent le diaporama et prennent toute la place du centre
+    private void demarrerAzkar() {
+        List<Slide> azkar = new AzkarManager().load();
+        if (azkar.isEmpty()) {
+            return;   // fichier absent ou vide : rien à afficher
+        }
+        azkarEnCours = true;
+        slidesPanel.setSlides(azkar);
+        prayerDisplay.setVisible(false);   // un composant caché est ignoré par la mise en page
+        centre.revalidate();
+        centre.repaint();
+    }
+
+    // Fin des azkar : on remet PrayerDisplay et le diaporama habituel
+    private void terminerAzkar() {
+        azkarEnCours = false;
+        prayerDisplay.setVisible(true);
         slidesPanel.setSlides(annonces.loadSlides());
+        centre.revalidate();
+        centre.repaint();
     }
 }
