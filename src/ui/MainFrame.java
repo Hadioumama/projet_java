@@ -92,7 +92,7 @@ public class MainFrame extends JFrame {
         prayerDisplay = new PrayerDisplay(
                 controller, calc, lang, settings);
 
-        prayerDisplay.setPreferredSize(new Dimension(0, 500));
+        prayerDisplay.setPreferredSize(new Dimension(0, 300));
 
         centre = new JPanel(new BorderLayout());
         centre.add(prayerDisplay, BorderLayout.NORTH);
