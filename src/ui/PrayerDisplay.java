@@ -5,7 +5,6 @@ import core.DayWatcher;
 import core.StateManager;
 import model.Prayer;
 import model.Settings;
-import services.HijriDateService;
 import services.LanguageManager;
 import services.PrayerTimesCalculator;
 import services.ReminderRules;
@@ -16,10 +15,8 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.time.LocalDateTime;
 import java.util.List;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 public class PrayerDisplay extends JPanel {
@@ -44,11 +41,10 @@ public class PrayerDisplay extends JPanel {
         PrayerTimesPanel tableau = new PrayerTimesPanel();
         IqamaPanel iqama = new IqamaPanel();
         ReminderPanel bandeau = new ReminderPanel();
-        HijriDateService hijri = new HijriDateService();
 
         // Dimensions des composants graphiques (largeur, hauteur)
         compteARebours.setPreferredSize(new Dimension(0, 120));
-        tableau.setPreferredSize(new Dimension(0, 150));
+        tableau.setPreferredSize(new Dimension(0, 190));
         bandeau.setPreferredSize(new Dimension(0, 50));
 
         compteARebours.setLanguageManager(langue);
@@ -80,18 +76,10 @@ public class PrayerDisplay extends JPanel {
         SoundPlayer sonRappel = new SoundPlayer();
         sonRappel.charger("src/resources/audio/rappel.wav");
 
-        // La date hijri
-        JLabel dateHijri = new JLabel("", JLabel.CENTER);
-        dateHijri.setFont(new Font("Arial", Font.BOLD, 20));
-        dateHijri.setForeground(Color.WHITE);
-        dateHijri.setBackground(Color.BLACK);
-        dateHijri.setOpaque(true);
-
         // Écran normal
         JPanel haut = new JPanel(new BorderLayout());
         haut.setBackground(Color.BLACK);
         haut.add(compteARebours, BorderLayout.CENTER);
-        haut.add(dateHijri, BorderLayout.SOUTH);
 
         JPanel normal = new JPanel(new BorderLayout());
         normal.setBackground(Color.BLACK);
@@ -135,7 +123,6 @@ public class PrayerDisplay extends JPanel {
 
         // Démarrage et changement de jour
         DayWatcher guetteur = new DayWatcher(jour -> {
-            dateHijri.setText(hijri.getDateHijriTexte(jour));
             tableau.setPrieres(calc.calculate(jour));
             List<Prayer> troisJours = calc.calculateJours(jour.minusDays(1), 3);
             compteARebours.setPrieres(troisJours);
@@ -149,6 +136,7 @@ public class PrayerDisplay extends JPanel {
         controller.addListener(iqama);
         controller.addListener(bandeau);
         controller.addListener(compteARebours);
+        controller.addListener(tableau);   // pour mettre en valeur la prochaine prière
     }
 
     // Permet à MainFrame d'être prévenu quand l'état change (par exemple pour les azkar après la prière)

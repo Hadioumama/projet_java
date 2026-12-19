@@ -8,14 +8,21 @@ import services.AnnouncementManager;
 import services.AuthService;
 import services.AzkarManager;
 import services.CityManager;
+import services.LanguageManager;
 import services.SettingsManager;
+import ui.DatePanel;
+import ui.PrayerTimesPanel;
 
+import java.awt.ComponentOrientation;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +47,7 @@ public class SelfCheck {
         testVilles();
         testDiapositives();
         testAzkar();
+        testPanneaux();
         testLangues();
 
         System.out.println();
@@ -204,6 +212,20 @@ public class SelfCheck {
 
         List<City> parDefaut = new CityManager(dossier.resolve("absent.txt").toString()).load();
         verifier("fichier absent : une ville par défaut", parDefaut.size() == 1);
+
+        // Format complet : un nom par langue
+        Path complet = dossier.resolve("cities-complet.txt");
+        Files.writeString(complet,
+                "Fes;Fès;Fes;فاس;34.03;-5.0;Africa/Casablanca\n"
+                + "Paris;Paris;Paris;باريس;48.85;2.35;Europe/Paris\n"
+                + "Mauvaise;a;b;c;abc;1;UTC\n");
+        List<City> completes = new CityManager(complet.toString()).load();
+        verifier("format complet : 2 villes valides sur 3 lignes", completes.size() == 2);
+        verifier("nom en français", "Fès".equals(completes.get(0).getName("fr")));
+        verifier("nom en arabe", "فاس".equals(completes.get(0).getName("ar")));
+        verifier("langue inconnue : le français", "Fès".equals(completes.get(0).getName("de")));
+        verifier("l'identifiant ne change pas avec la langue", "Fes".equals(completes.get(0).getName()));
+        verifier("format simple : le même nom pour toutes les langues", "Fes".equals(villes.get(0).getName("ar")));
     }
 
     // ---------- Slide ----------
@@ -284,6 +306,83 @@ public class SelfCheck {
             session2.onSecondChanged(t);
         }
         verifier("Maghrib puis Isha enchaînées : aucun azkar entre les deux", compteurs2[0] == 0);
+    }
+
+    // ---------- Dessin des panneaux ----------
+
+    // On dessine le panneau dans une image en mémoire (pas besoin de fenêtre) :
+    // si le dessin plante, le test le dit.
+    private static void testPanneaux() {
+        titre("Dessin des panneaux (sans fenêtre)");
+
+        BufferedImage image = new BufferedImage(1200, 250, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = image.createGraphics();
+
+        PrayerTimesPanel tableau = new PrayerTimesPanel();
+        tableau.setLanguageManager(new LanguageManager("fr"));
+        tableau.setSize(1200, 250);
+
+        // Au démarrage de l'application, le tableau est dessiné AVANT le premier calcul : liste vide
+        boolean videSansErreur = true;
+        try {
+            tableau.paint(g);
+        } catch (RuntimeException e) {
+            videSansErreur = false;
+            System.out.println("           erreur : " + e);
+        }
+        verifier("tableau des prières vide : dessin sans erreur (pas de division par zéro)", videSansErreur);
+
+        LocalDateTime jour = LocalDateTime.of(2026, 12, 14, 0, 0);
+        Prayer.Type[] types = {Prayer.Type.FAJR, Prayer.Type.SHRQ, Prayer.Type.DOHR,
+                Prayer.Type.ASR, Prayer.Type.MGRB, Prayer.Type.ISHA};
+        int[] heures = {5, 7, 12, 14, 17, 18};
+        List<Prayer> six = new ArrayList<>();
+        for (int i = 0; i < types.length; i++) {
+            six.add(new Prayer(types[i], jour.withHour(heures[i]).withMinute(30)));
+        }
+        tableau.setPrieres(six);
+        tableau.onSecondChanged(jour.withHour(13));   // la prochaine prière est l'Asr : sa carte est dorée
+
+        boolean pleinSansErreur = true;
+        try {
+            tableau.paint(g);   // de gauche à droite
+            tableau.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+            tableau.paint(g);   // de droite à gauche (arabe)
+        } catch (RuntimeException e) {
+            pleinSansErreur = false;
+            System.out.println("           erreur : " + e);
+        }
+        verifier("tableau avec 6 prières : dessin sans erreur dans les deux sens de lecture", pleinSansErreur);
+
+        // Les textes de date du bandeau (15 décembre 2026 + 1 jour = 7 Rajab 1448)
+        LocalDate jourTest = LocalDate.of(2026, 12, 16);
+        String fr = DatePanel.texteGregorien(jourTest, "fr");
+        String en = DatePanel.texteGregorien(jourTest, "en");
+        String ar = DatePanel.texteGregorien(jourTest, "ar");
+        verifier("date en français : commence par une majuscule", fr.startsWith("Mercredi") && fr.contains("2026"));
+        verifier("date en anglais", en.startsWith("Wednesday") && en.contains("December"));
+        verifier("date en arabe : mois en arabe, chiffres latins", ar.contains("ديسمبر") && ar.contains("2026"));
+        verifier("date hijri en français", DatePanel.texteHijri(jourTest, "fr").equalsIgnoreCase("7 rajab 1448"));
+        verifier("date hijri en anglais", "7 Rajab 1448".equals(DatePanel.texteHijri(jourTest, "en")));
+        verifier("date hijri en arabe : le mois est traduit", DatePanel.texteHijri(jourTest, "ar").contains("رجب"));
+
+        boolean bandeauSansErreur = true;
+        try {
+            BufferedImage bande = new BufferedImage(1400, 80, BufferedImage.TYPE_INT_RGB);
+            Graphics2D gb = bande.createGraphics();
+            DatePanel bandeau = new DatePanel(new Settings(), new LanguageManager("ar"));
+            bandeau.setSize(1400, 80);
+            bandeau.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
+            bandeau.paint(gb);
+            bandeau.setSize(300, 80);   // très étroit : les textes doivent rétrécir sans erreur
+            bandeau.paint(gb);
+            gb.dispose();
+        } catch (RuntimeException e) {
+            bandeauSansErreur = false;
+            System.out.println("           erreur : " + e);
+        }
+        verifier("bandeau de date : dessin sans erreur (arabe, et très étroit)", bandeauSansErreur);
+        g.dispose();
     }
 
     // ---------- Fichiers de langue ----------

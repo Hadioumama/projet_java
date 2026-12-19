@@ -1,6 +1,4 @@
-package core;
-
-public package core;   // ce fichier est dans le dossier src/core
+package core;   // ce fichier est dans le dossier src/core
 
 import model.Prayer;
 
@@ -64,6 +62,4 @@ public class AzkarSession implements StateManager.StateListener, ClockListener {
             aLaFin.run();
         }
     }
-} {
-    
 }

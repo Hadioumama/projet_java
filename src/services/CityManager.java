@@ -9,8 +9,9 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
-// Lit la liste des villes dans src/resources/data/cities.txt.
-// Une ligne = une ville, au format :  nom;latitude;longitude;fuseau
+// Lit la liste des villes dans src/resources/data/cities.txt. Une ligne = une ville, de deux formats possibles :
+//   complet :  identifiant;nom français;nom anglais;nom arabe;latitude;longitude;fuseau
+//   simple  :  nom;latitude;longitude;fuseau          (le même nom pour toutes les langues)
 public class CityManager {
 
     private static final String FICHIER_PAR_DEFAUT = "src/resources/data/cities.txt";
@@ -47,25 +48,32 @@ public class CityManager {
 
         // Fichier absent ou vide : on garde au moins une ville pour que la liste fonctionne.
         if (villes.isEmpty()) {
-            villes.add(new City("Fes", 34.03, -5.00, "Africa/Casablanca"));
+            villes.add(new City("Fes", "Fès", "Fes", "فاس", 34.03, -5.00, "Africa/Casablanca"));
         }
         return villes;
     }
 
-    // Transforme une ligne "nom;latitude;longitude;fuseau" en objet City ; null si la ligne est invalide.
+    // Transforme une ligne en objet City ; null si la ligne est invalide.
     private City lireLigne(String ligne) {
         String[] parties = ligne.split(";");   // coupe la ligne à chaque point-virgule
-        if (parties.length != 4) {
-            return null;
-        }
         try {
-            return new City(
-                    parties[0].trim(),
-                    Double.parseDouble(parties[1].trim()),
-                    Double.parseDouble(parties[2].trim()),
-                    parties[3].trim());
+            if (parties.length == 7) {
+                return new City(
+                        parties[0].trim(), parties[1].trim(), parties[2].trim(), parties[3].trim(),
+                        Double.parseDouble(parties[4].trim()),
+                        Double.parseDouble(parties[5].trim()),
+                        parties[6].trim());
+            }
+            if (parties.length == 4) {
+                return new City(
+                        parties[0].trim(),
+                        Double.parseDouble(parties[1].trim()),
+                        Double.parseDouble(parties[2].trim()),
+                        parties[3].trim());
+            }
         } catch (NumberFormatException e) {
-            return null;   // latitude ou longitude qui n'est pas un nombre
+            // latitude ou longitude qui n'est pas un nombre : on retombe sur "invalide"
         }
+        return null;
     }
 }

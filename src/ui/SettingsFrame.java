@@ -9,6 +9,7 @@ import services.LanguageManager;
 import services.SettingsManager;
 
 import javax.swing.BorderFactory;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
@@ -16,6 +17,7 @@ import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -27,6 +29,7 @@ import javax.swing.SpinnerNumberModel;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.ComponentOrientation;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
@@ -96,6 +99,18 @@ public class SettingsFrame extends JDialog {
         // Liste des villes (fichier cities.txt) : en choisir une remplit les champs ci-dessus
         List<City> villes = new CityManager().load();
         cityBox = new JComboBox<>(villes.toArray(new City[0]));
+        // La liste affiche les noms dans la langue de l'interface (Fès, Fes, فاس)
+        cityBox.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> liste, Object valeur,
+                    int index, boolean selectionne, boolean focus) {
+                super.getListCellRendererComponent(liste, valeur, index, selectionne, focus);
+                if (valeur instanceof City) {
+                    setText(((City) valeur).getName(lang.getLanguage()));
+                }
+                return this;
+            }
+        });
         cityBox.setSelectedIndex(-1);   // au départ, rien n'est choisi
         for (City ville : villes) {
             if (ville.getName().equalsIgnoreCase(settings.getCity())) {
