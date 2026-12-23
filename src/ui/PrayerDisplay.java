@@ -54,8 +54,11 @@ public class PrayerDisplay extends JPanel {
         // Le rappel avant les prières : les valeurs viennent des paramètres.
         // Ces lignes doivent être DANS le constructeur : c'est ici que settings,
         // langue et bandeau existent.
-        final int minutesRappel = settings.getReminderMinutes();
-        final int dureeRappel = settings.getReminderSeconds();
+        //final int minutesRappel = settings.getReminderMinutes();
+        //final int dureeRappel = settings.getReminderSeconds();
+        //pour le test de main 
+        final int minutesRappel = 2;
+        final int dureeRappel = 30;
         final String messageRappel = langue.get("reminder.message");
         bandeau.setRappel(minutesRappel, dureeRappel, messageRappel);
 
@@ -67,7 +70,7 @@ public class PrayerDisplay extends JPanel {
             calc.setAjustement(TYPES[i], settings.getAdjustment(i));
             etats.setDelaiIqama(TYPES[i], settings.getIqama(i));
         }
-
+        etats.setDureePriere(1);   
         // Les sons sont chargés une seule fois
         SoundPlayer adhan = new SoundPlayer();
         adhan.charger("src/resources/audio/adhan.wav");
