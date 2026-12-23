@@ -56,8 +56,8 @@ public class PrayerDisplay extends JPanel {
         // langue et bandeau existent.
         //final int minutesRappel = settings.getReminderMinutes();
         //final int dureeRappel = settings.getReminderSeconds();
-        //pour le test de main 
-        final int minutesRappel = 2;
+        //pour le test de mainTest
+        final int minutesRappel = 3;
         final int dureeRappel = 30;
         final String messageRappel = langue.get("reminder.message");
         bandeau.setRappel(minutesRappel, dureeRappel, messageRappel);
