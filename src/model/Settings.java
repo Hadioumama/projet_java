@@ -20,6 +20,7 @@ public class Settings {
     private double ishaAngle;    // idem pour l'Isha
     private String language;
     private String backgroundPath;   // chemin de l'image de fond ("" = fond noir)
+    private String logoPath;         // chemin du logo de la mosquée ("" = pas de logo)
     private int reminderMinutes;     // le rappel démarre X minutes avant chaque prière
     private int reminderSeconds;     // durée d'affichage du rappel, en secondes
     private double asrFactor;        // calcul de l'Asr : 1.0 (standard) ou 2.0 (hanafite)
@@ -37,6 +38,7 @@ public class Settings {
         this.ishaAngle = 17.0;
         this.language = "fr";
         this.backgroundPath = "";
+        this.logoPath = "";
         this.reminderMinutes = 15;
         this.reminderSeconds = 12;
         this.asrFactor = 1.0;
@@ -59,6 +61,7 @@ public class Settings {
     public double getIshaAngle() { return ishaAngle; }
     public String getLanguage() { return language; }
     public String getBackgroundPath() { return backgroundPath; }
+    public String getLogoPath() { return logoPath; }
     public int getReminderMinutes() { return reminderMinutes; }
     public int getReminderSeconds() { return reminderSeconds; }
     public double getAsrFactor() { return asrFactor; }
@@ -76,6 +79,10 @@ public class Settings {
     public void setLanguage(String language) { this.language = language; }
     public void setBackgroundPath(String backgroundPath) {
         this.backgroundPath = (backgroundPath == null) ? "" : backgroundPath;
+    }
+
+    public void setLogoPath(String logoPath) {
+        this.logoPath = (logoPath == null) ? "" : logoPath;
     }
 
     // Math.max(0, x) : on refuse les valeurs négatives

@@ -31,7 +31,6 @@ import java.util.List;
 public class MainFrame extends JFrame {
 
     private static final int AZKAR_DUREE_MINUTES = 5;
-
     private final AppController controller;
     private final Settings settings;
     private final LanguageManager lang;
@@ -67,7 +66,7 @@ public class MainFrame extends JFrame {
         this.lang = lang;
 
         // Configuration de la fenêtre
-        setUndecorated(true);
+        //setUndecorated(true);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
@@ -79,8 +78,8 @@ public class MainFrame extends JFrame {
         // 1. Zone supérieure : date et horloge
         datePanel = new DatePanel(settings, lang);
         datePanel.setPreferredSize(new Dimension(0, 80));
-
-        clockPanel.setPreferredSize(new Dimension(0, 160));
+        datePanel.setOnLogoDoubleClick(() -> blackScreen.setVisible(true));
+        clockPanel.setPreferredSize(new Dimension(0, 130));
 
         JPanel haut = new JPanel(new BorderLayout());
         haut.add(datePanel, BorderLayout.NORTH);

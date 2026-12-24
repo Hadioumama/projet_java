@@ -44,7 +44,7 @@ public class PrayerDisplay extends JPanel {
 
         // Dimensions des composants graphiques (largeur, hauteur)
         compteARebours.setPreferredSize(new Dimension(0, 120));
-        tableau.setPreferredSize(new Dimension(0, 190));
+        tableau.setPreferredSize(new Dimension(0, 150));
         bandeau.setPreferredSize(new Dimension(0, 50));
 
         compteARebours.setLanguageManager(langue);
