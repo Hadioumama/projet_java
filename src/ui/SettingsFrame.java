@@ -78,6 +78,7 @@ public class SettingsFrame extends JDialog {
 
     // Onglet "Apparence" : image de fond (le chemin est affiché mais pas modifiable à la main)
     private final JTextField backgroundField = new JTextField(30);
+    private final JTextField logoField = new JTextField(30);   // chemin du logo
 
     // Onglet "Annonces" : une ligne = une annonce (ou une diapositive)
     private final JTextArea announcementsArea = new JTextArea(6, 40);
@@ -141,6 +142,8 @@ public class SettingsFrame extends JDialog {
 
         backgroundField.setText(settings.getBackgroundPath());
         backgroundField.setEditable(false);
+        logoField.setText(settings.getLogoPath());
+        logoField.setEditable(false);
 
         // Annonces et diapositives actuelles, une par ligne
         announcementsArea.setText(String.join("\n", contenu.loadAnnouncements()));
@@ -229,6 +232,15 @@ public class SettingsFrame extends JDialog {
         return envelopper(grille);
     }
 
+    // Ouvre la fenêtre "Ouvrir" pour choisir le logo
+    private void choisirLogo() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setFileFilter(new FileNameExtensionFilter("Images", "jpg", "jpeg", "png", "gif"));
+        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            logoField.setText(chooser.getSelectedFile().getAbsolutePath());
+        }
+    }
+
     // Quand on choisit une ville dans la liste : on remplit son nom, sa position et son fuseau
     private void appliquerVille() {
         City ville = (City) cityBox.getSelectedItem();
@@ -256,6 +268,18 @@ public class SettingsFrame extends JDialog {
         grille.add(backgroundField);
         grille.add(boutonChoisir);
         grille.add(boutonRetirer);
+
+        // Le logo de la mosquée (affiché en haut ; un double-clic dessus affiche l'écran noir)
+        JButton boutonLogo = new JButton(lang.get("settings.logo.choose"));
+        boutonLogo.addActionListener(e -> choisirLogo());
+
+        JButton boutonRetirerLogo = new JButton(lang.get("settings.logo.remove"));
+        boutonRetirerLogo.addActionListener(e -> logoField.setText(""));   // vide = pas de logo
+
+        grille.add(new JLabel(lang.get("settings.logo.label")));
+        grille.add(logoField);
+        grille.add(boutonLogo);
+        grille.add(boutonRetirerLogo);
         return envelopper(grille);
     }
 
@@ -442,6 +466,7 @@ public class SettingsFrame extends JDialog {
         cible.setReminderSeconds(lireEntier(reminderSecondsSpinner));
         cible.setLanguage((String) languageBox.getSelectedItem());
         cible.setBackgroundPath(backgroundField.getText().trim());
+        cible.setLogoPath(logoField.getText().trim());
 
         for (int i = 0; i < Settings.NB_PRIERES; i++) {
             cible.setAdjustment(i, lireEntier(adjustmentSpinners[i]));
@@ -464,6 +489,7 @@ public class SettingsFrame extends JDialog {
         reminderSecondsSpinner.setValue(s.getReminderSeconds());
         languageBox.setSelectedItem(s.getLanguage());
         backgroundField.setText(s.getBackgroundPath());
+        logoField.setText(s.getLogoPath());
 
         for (int i = 0; i < Settings.NB_PRIERES; i++) {
             adjustmentSpinners[i].setValue(s.getAdjustment(i));
