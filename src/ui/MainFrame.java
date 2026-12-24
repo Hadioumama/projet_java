@@ -30,10 +30,10 @@ import java.util.List;
 public class MainFrame extends JFrame {
 
     // Durée d'affichage des azkar après la fin de la prière
-    private static final int AZKAR_DUREE_MINUTES = 5;
+    private static final int AZKAR_DUREE_MINUTES =2;
 
     // Hauteur du diaporama sous le tableau des prières (le reste de la place va à PrayerDisplay)
-    private static final int HAUTEUR_DIAPORAMA = 140;
+    private static final int HAUTEUR_DIAPORAMA = 80;
 
     // Le moteur de temps, les paramètres et la langue : gardés pour les méthodes de la classe
     private final AppController controller;
@@ -80,7 +80,7 @@ public class MainFrame extends JFrame {
         this.lang = lang;
 
         // Configuration de la fenêtre
-        setUndecorated(true);
+        //setUndecorated(true);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
@@ -93,7 +93,7 @@ public class MainFrame extends JFrame {
         datePanel = new DatePanel(settings, lang);
         datePanel.setPreferredSize(new Dimension(0, 80));
         datePanel.setOnLogoDoubleClick(() -> blackScreen.setVisible(true));   // double-clic sur le logo : écran noir
-        clockPanel.setPreferredSize(new Dimension(0, 200));
+        clockPanel.setPreferredSize(new Dimension(0, 130));
 
         JPanel haut = new JPanel(new BorderLayout());
         haut.add(datePanel, BorderLayout.NORTH);

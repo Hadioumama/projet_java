@@ -41,16 +41,18 @@ public class MainTest {
  // ============================================
 // TEST TEMPORAIRE : RAPPEL ET TOUS LES ÉTATS
 // ============================================
-
-
 final int MINUTES_AVANT_PRIERE_TEST =1;
 final int DUREE_RAPPEL_TEST = 30;
-final int DELAI_IQAMA_TEST = 1;
-final int DUREE_PRIERE_TEST = 1;
+final int DELAI_IQAMA_TEST = 3;
+final int DUREE_PRIERE_TEST = 2;
 // Récupération de la prochaine prière
 ZoneId zone = lireFuseau(settings.getTimeZone());
 java.time.LocalDateTime maintenant = java.time.LocalDateTime.now(zone);
 model.Prayer suivante =services.ReminderRules.prochainePriereAvecAdhan(calculateur.calculate(java.time.LocalDate.now(zone)),maintenant );
+if (suivante == null) {   // après l'Isha : on rejoue l'Isha d'aujourd'hui
+    java.util.List<model.Prayer> jour = calculateur.calculate(java.time.LocalDate.now(zone));
+    suivante = jour.get(jour.size() - 1);
+}
 if (suivante != null) {
     java.time.LocalDateTime heureCible =  maintenant.plusMinutes(2);
     int decalage = (int) java.time.Duration.between(suivante.getTime(), heureCible ).toMinutes();
