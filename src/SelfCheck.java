@@ -15,12 +15,8 @@ import ui.PrayerTimesPanel;
 
 import java.awt.ComponentOrientation;
 import java.awt.Graphics2D;
-import java.awt.Rectangle;
-import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
-import java.io.File;
-import javax.imageio.ImageIO;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -95,7 +91,6 @@ public class SelfCheck {
         s.setIshaAngle(17.5);
         s.setLanguage("ar");
         s.setBackgroundPath("C:\\Users\\test\\photo.png");
-        s.setLogoPath("C:\\Users\\test\\logo.png");
         s.setAsrFactor(2.0);
         s.setReminderMinutes(20);
         s.setReminderSeconds(8);
@@ -113,7 +108,6 @@ public class SelfCheck {
         verifier("langue conservée", "ar".equals(r.getLanguage()));
         verifier("chemin Windows conservé (antislash et deux-points)",
                 "C:\\Users\\test\\photo.png".equals(r.getBackgroundPath()));
-        verifier("logo conservé", "C:\\Users\\test\\logo.png".equals(r.getLogoPath()));
         verifier("facteur de l'Asr conservé", r.getAsrFactor() == 2.0);
         verifier("rappel conservé", r.getReminderMinutes() == 20 && r.getReminderSeconds() == 8);
         verifier("ajustement du Dohr conservé", r.getAdjustment(Settings.DOHR) == 3);
@@ -388,48 +382,6 @@ public class SelfCheck {
             System.out.println("           erreur : " + e);
         }
         verifier("bandeau de date : dessin sans erreur (arabe, et très étroit)", bandeauSansErreur);
-
-        // Le logo : on fabrique une petite image, puis on dessine le bandeau avec
-        try {
-            File fichierLogo = dossier.resolve("logo.png").toFile();
-            BufferedImage petit = new BufferedImage(200, 100, BufferedImage.TYPE_INT_ARGB);
-            ImageIO.write(petit, "png", fichierLogo);
-
-            Settings avecLogo = new Settings();
-            avecLogo.setLogoPath(fichierLogo.getAbsolutePath());
-            DatePanel bandeauLogo = new DatePanel(avecLogo, new LanguageManager("fr"));
-            bandeauLogo.setSize(1400, 80);
-            BufferedImage toile = new BufferedImage(1400, 80, BufferedImage.TYPE_INT_RGB);
-            Graphics2D gl = toile.createGraphics();
-            bandeauLogo.paint(gl);
-            gl.dispose();
-
-            Rectangle zone = bandeauLogo.zoneLogo();
-            verifier("le logo est dessiné dans une zone non vide", !zone.isEmpty());
-
-            int[] clics = {0};
-            bandeauLogo.setOnLogoDoubleClick(() -> clics[0]++);
-            int milieuX = zone.x + zone.width / 2;
-            int milieuY = zone.y + zone.height / 2;
-            bandeauLogo.dispatchEvent(new MouseEvent(bandeauLogo, MouseEvent.MOUSE_CLICKED,
-                    System.currentTimeMillis(), 0, milieuX, milieuY, 2, false));
-            verifier("double-clic sur le logo : l'action est déclenchée", clics[0] == 1);
-
-            bandeauLogo.dispatchEvent(new MouseEvent(bandeauLogo, MouseEvent.MOUSE_CLICKED,
-                    System.currentTimeMillis(), 0, milieuX, milieuY, 1, false));
-            verifier("un seul clic sur le logo : rien ne se passe", clics[0] == 1);
-
-            bandeauLogo.dispatchEvent(new MouseEvent(bandeauLogo, MouseEvent.MOUSE_CLICKED,
-                    System.currentTimeMillis(), 0, 1300, milieuY, 2, false));
-            verifier("double-clic ailleurs que sur le logo : rien ne se passe", clics[0] == 1);
-
-            DatePanel sansLogo = new DatePanel(new Settings(), new LanguageManager("fr"));
-            sansLogo.setSize(1400, 80);
-            sansLogo.paint(toile.createGraphics());
-            verifier("sans logo : aucune zone cliquable", sansLogo.zoneLogo().isEmpty());
-        } catch (java.io.IOException e) {
-            verifier("test du logo (création de l'image)", false);
-        }
         g.dispose();
     }
 

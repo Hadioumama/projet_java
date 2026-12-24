@@ -10,8 +10,9 @@ param([switch]$Test)
 if (Test-Path bin) { Remove-Item -Recurse -Force bin }
 
 $fichiers = (Get-ChildItem -Recurse src -Filter *.java).FullName
+if ($Test) { $fichiers += (Resolve-Path test/SelfCheck.java).Path }
 
-javac -encoding UTF-8 -d bin $fichiers
+javac -d bin $fichiers
 if ($LASTEXITCODE -ne 0) {
     Write-Host "Erreur de compilation : corrige-la avant de lancer." -ForegroundColor Red
     exit 1
