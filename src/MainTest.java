@@ -38,25 +38,47 @@ public class MainTest {
                 lireFuseau(settings.getTimeZone()),
                 settings.getFajrAngle(),
                 settings.getIshaAngle());
- // ============================================
+       // ============================================
 // TEST TEMPORAIRE : RAPPEL ET TOUS LES ÉTATS
 // ============================================
 
 
-final int MINUTES_AVANT_PRIERE_TEST =1;
+final int MINUTES_AVANT_PRIERE_TEST = 2;
 final int DUREE_RAPPEL_TEST = 30;
 final int DELAI_IQAMA_TEST = 1;
 final int DUREE_PRIERE_TEST = 1;
+
 // Récupération de la prochaine prière
 ZoneId zone = lireFuseau(settings.getTimeZone());
-java.time.LocalDateTime maintenant = java.time.LocalDateTime.now(zone);
-model.Prayer suivante =services.ReminderRules.prochainePriereAvecAdhan(calculateur.calculate(java.time.LocalDate.now(zone)),maintenant );
-if (suivante != null) {
-    java.time.LocalDateTime heureCible =  maintenant.plusMinutes(2);
-    int decalage = (int) java.time.Duration.between(suivante.getTime(), heureCible ).toMinutes();
 
-    settings.setAdjustment(suivante.getType().ordinal(),  decalage );
-    settings.setIqama( suivante.getType().ordinal(), DELAI_IQAMA_TEST);
+java.time.LocalDateTime maintenant =
+        java.time.LocalDateTime.now(zone);
+
+model.Prayer suivante =
+        services.ReminderRules.prochainePriereAvecAdhan(
+                calculateur.calculate(java.time.LocalDate.now(zone)),
+                maintenant
+        );
+
+if (suivante != null) {
+
+    java.time.LocalDateTime heureCible =
+            maintenant.plusMinutes(MINUTES_AVANT_PRIERE_TEST + 1);
+
+    int decalage = (int) java.time.Duration.between(
+            suivante.getTime(),
+            heureCible
+    ).toMinutes();
+
+    settings.setAdjustment(
+            suivante.getType().ordinal(),
+            decalage
+    );
+
+    settings.setIqama(
+            suivante.getType().ordinal(),
+            DELAI_IQAMA_TEST
+    );
 }
         // 4. Créer le moteur de temps et la fenêtre, puis démarrer
         AppController controller = new AppController();
@@ -67,6 +89,7 @@ if (suivante != null) {
             controller.start();
         });
     }
+
     // Convertir le texte du fuseau en ZoneId ; si invalide : fuseau du Maroc
     private static ZoneId lireFuseau(String nom) {
         try {
