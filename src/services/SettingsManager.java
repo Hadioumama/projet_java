@@ -38,7 +38,6 @@ public class SettingsManager {
         s.setCity(p.getProperty("city", s.getCity()));
         s.setLanguage(p.getProperty("language", s.getLanguage()));
         s.setBackgroundPath(p.getProperty("backgroundPath", s.getBackgroundPath()));
-        s.setLogoPath(p.getProperty("logoPath", s.getLogoPath()));
         s.setTimeZone(p.getProperty("timeZone", s.getTimeZone()));
         s.setLatitude(lireDouble(p, "latitude", s.getLatitude()));
         s.setLongitude(lireDouble(p, "longitude", s.getLongitude()));
@@ -62,7 +61,6 @@ public class SettingsManager {
         p.setProperty("city", s.getCity());
         p.setProperty("language", s.getLanguage());
         p.setProperty("backgroundPath", s.getBackgroundPath());
-        p.setProperty("logoPath", s.getLogoPath());
         p.setProperty("timeZone", s.getTimeZone());
         p.setProperty("latitude", String.valueOf(s.getLatitude()));
         p.setProperty("longitude", String.valueOf(s.getLongitude()));
